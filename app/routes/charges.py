@@ -72,7 +72,6 @@ async def create_fixed_qr(body: FixedIn, v: Viewer = Depends(auth.owner)) -> dic
 class ChargeIn(BaseModel):
     amount: float = Field(gt=0, le=1_000_000)
     concept: str = Field(default="", max_length=100)
-    expiration: int | None = Field(default=None, ge=0)
     saleId: str | None = Field(default=None, max_length=64)  # QR de respaldo de un cobro al celular
 
 
@@ -156,11 +155,9 @@ async def dismiss_push(charge_id: str, v: Viewer = Depends(auth.owner)) -> dict:
 async def create_charge(body: ChargeIn, v: Viewer = Depends(auth.owner)) -> dict:
     _require_active(v)
     amount = round(body.amount, 2)
-    expiration = config.DEFAULT_EXPIRATION if body.expiration is None else body.expiration
+    expiration = config.CHARGE_EXPIRATION  # lo decide el servidor, no la App
     concept, pey_concept = _clean_concept(v, body.concept)
     qr_id, qr_string, num_ref = await pey.create_qr(amount, pey_concept, expiration, v.merchant["pey_bank_account_id"])
-    if 0 < expiration < 360:
-        expiration = 360
     now = timeutil.now_ts()
     with connect() as conn:
         conn.execute(

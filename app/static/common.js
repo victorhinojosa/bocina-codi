@@ -2,7 +2,7 @@
 (() => {
   // ---------- preferencias (mismo origen = compartidas entre pestañas) ----------
   const PREF_KEY = "bocina.prefs";
-  const DEFAULTS = { voiceMode: "elevenlabs", expiration: null, cajaSound: false, volume: 0.8 };
+  const DEFAULTS = { voiceMode: "elevenlabs", cajaSound: false, volume: 0.8 };
   function prefs() {
     try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREF_KEY) || "{}") }; } catch { return { ...DEFAULTS }; }
   }

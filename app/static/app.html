@@ -525,11 +525,6 @@
             <p class="small" id="fixedNote">Un QR que ya imprimiste sigue funcionando aunque crees otro.</p>
           </div>
           <div class="card">
-            <h4>Cobro con monto</h4>
-            <label class="small" for="expiration" style="display:block;margin:0 0 6px">Expiración en segundos (0 = no expira; mínimo 360)</label>
-            <input class="input" id="expiration" type="number" min="0" step="60" />
-          </div>
-          <div class="card">
             <h4>Webhook de pey</h4>
             <input class="input mono" id="whUrl" readonly style="font-size:12px" />
             <button class="ghost" id="copyWh" style="margin-top:8px">Copiar URL</button>
@@ -910,7 +905,6 @@
   async function createCharge(amount, concept, saleId) {
     const body = { amount, concept: (concept || "").trim() };
     if (saleId) body.saleId = saleId;
-    const exp = prefs().expiration; if (exp !== null && exp !== undefined && exp !== "") body.expiration = Number(exp);
     const c = await api("/api/charges", { method: "POST", body: JSON.stringify(body) });
     closeSheet();
     showCharge({ kind: "amount", ...c });
@@ -1206,12 +1200,10 @@
     if (p.voiceMode === "off") setPref("voiceMode", "elevenlabs");   // "Silencio" ya no existe: para no sonar, se apaga el interruptor
     $("voiceMode").value = prefs().voiceMode; $("cajaSound").checked = !!p.cajaSound; $("notifySound").checked = p.notifySound !== false;
     $("payLinkBtn").hidden = !me?.merchant?.linksEnabled;
-    $("expiration").value = p.expiration ?? st.defaultExpiration ?? 0;
     $("bizName").value = bizName();
     if (me?.merchant?.isDemo) { $("newFixed").style.display = "none"; $("bizName").disabled = true; $("fixedNote").textContent = "En la cuenta demo el QR fijo no se puede cambiar."; }
     renderIdentity(); syncSpeaker();
   }
-  $("expiration").onchange = (e) => setPref("expiration", e.target.value === "" ? 0 : Number(e.target.value));
   $("copyWh").onclick = async () => { try { await navigator.clipboard.writeText($("whUrl").value); toast("URL copiada"); } catch { $("whUrl").select(); } };
   $("newFixed").onclick = async () => {
     try { fixed = (await api("/api/fixed-qr", { method: "POST", body: JSON.stringify({ name: $("bizName").value.trim() }) })).fixed; renderIdentity(); toast("QR fijo actualizado"); }

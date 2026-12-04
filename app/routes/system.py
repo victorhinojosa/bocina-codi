@@ -16,7 +16,7 @@ async def status() -> dict:
         "claude": bool(config.ANTHROPIC_API_KEY),
         "allowSimulation": config.ALLOW_SIMULATION,
         "persistentStorage": db.storage_is_persistent(),
-        "defaultExpiration": config.DEFAULT_EXPIRATION,
+        "chargeExpiration": config.CHARGE_EXPIRATION,
         "timezone": config.BUSINESS_TZ,
         "recoveryPollSeconds": config.RECOVERY_POLL_SECONDS,
         "webhookPath": "/webhooks/pey",

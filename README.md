@@ -89,7 +89,7 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 **App del dueño**
 - Total de hoy (y de ayer) y movimientos de los últimos 30 días agrupados por día, en tiempo real.
 - Cada movimiento muestra el banco y los últimos 4 dígitos de la cuenta de quien pagó.
-- Botón "Cobrar": muestra el QR fijo y permite agregar un monto para generar un QR con monto exacto.
+- Botón "Cobrar": muestra el QR fijo y permite agregar un monto para generar un QR con monto exacto, que vence a los 15 minutos (el QR fijo nunca vence).
 - Cobro al celular: con el monto y el número del cliente, pey le envía el cobro CoDi a la app de su banco. Queda como pendiente con cuenta regresiva y se confirma al llegar el pago; si vence o falla, se puede reenviar o generar un QR con el mismo monto. Si una misma venta se paga dos veces, se marca como pago duplicado.
 - Comprobante de "Pago recibido" con el monto en letra, el banco de origen y la clave de rastreo.
 - Búsqueda de pagos y asistente por texto o voz en la misma barra: "¿Cuánto vendí hoy?", "Cóbrale 90 de dos tortas".
@@ -198,7 +198,7 @@ ngrok http 8000        # o: cloudflared tunnel --url http://localhost:8000
 | `FIXED_QR_ID` / `FIXED_QR_STRING` | No | Amarra el QR fijo de la demo; sobrevive reinicios y deploys |
 | `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` | No | Voz natural; sin llave se usa la voz del navegador |
 | `ANTHROPIC_API_KEY` | No | Asistente con lenguaje natural; sin llave usa reglas |
-| `DEFAULT_EXPIRATION` | No | Expiración de los QR con monto en segundos (0 = no expira; mínimo 360) |
+| `CHARGE_EXPIRATION` | No | Segundos que dura un QR con monto (mínimo 360; por defecto 900). El QR fijo nunca expira |
 | `BUSINESS_TZ` | No | Zona horaria del negocio para decir las horas y calcular "hoy" (por defecto `America/Mexico_City`) |
 | `RECOVERY_POLL_SECONDS` | No | Cada cuántos segundos el respaldo consulta a pey si hay pantallas conectadas (por defecto 45; 0 = apagado) |
 | `ANNOUNCE_WINDOW_SECONDS` | No | Solo se anuncian en voz los pagos de los últimos N segundos (por defecto 120) |

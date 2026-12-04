@@ -24,7 +24,9 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 PEY_API_KEY = env("PEY_API_KEY")
 PEY_BASE_URL = env("PEY_BASE_URL", "https://api.pey.mx").rstrip("/")
 PEY_WEBHOOK_SECRET = env("PEY_WEBHOOK_SECRET")  # whsec_...
-DEFAULT_EXPIRATION = int(env("DEFAULT_EXPIRATION", "0"))  # 0 = sin expiración; si se pone, mínimo 360
+# Cuánto dura un QR con monto (el QR fijo nunca expira). pey exige mínimo 360 s. Un QR con monto viejo que
+# se pagara días después sería un cobro que el negocio ya olvidó; por eso vence.
+CHARGE_EXPIRATION = max(360, int(env("CHARGE_EXPIRATION", "900")))
 BUSINESS_NAME = env("BUSINESS_NAME", "Mi tienda")  # nombre del negocio demo
 # Zona horaria del negocio: con ella se dicen las horas y se calcula "hoy". El servidor (Railway) corre en UTC.
 BUSINESS_TZ = env("BUSINESS_TZ", "America/Mexico_City")
