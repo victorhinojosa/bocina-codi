@@ -266,16 +266,14 @@
   .st { display: inline-flex; align-items: center; gap: 6px; }
   .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); flex-shrink: 0; }
   .st.warn i { background: var(--pending); } .st.bad i { background: var(--error); }
-  .ok-t { color: var(--brand); font-weight: 600; } .bad-t { color: var(--error); font-weight: 600; }
   .switch { appearance: none; width: 44px; height: 26px; border-radius: var(--radius-full); background: var(--line); position: relative; cursor: pointer; transition: .2s; flex-shrink: 0; }
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: .2s; box-shadow: 0 1px 3px rgba(11,26,51,.2); }
   .switch:checked { background: var(--brand); } .switch:checked::after { left: 21px; }
 
-  /* ---------- ajustes avanzados ---------- */
+  /* ---------- ajustes ---------- */
   .adv { padding: 4px var(--space-4) 30px; display: flex; flex-direction: column; gap: var(--space-3); }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px; }
   .card h4 { margin: 0 0 8px; font-size: 11px; line-height: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); }
-  .set-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; gap: 10px; }
   .small { font-size: 12px; line-height: 1.5; font-weight: 500; color: var(--ink-muted); margin: 8px 0 0; }
   .ghost { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-full); padding: 9px 14px; font-size: 14px; font-weight: 600; }
 
@@ -508,27 +506,21 @@
       </div>
     </section>
 
-    <!-- ================= AJUSTES AVANZADOS ================= -->
-    <section class="screen layer" id="advanced">
+    <!-- ================= AJUSTES ================= -->
+    <section class="screen layer" id="settings">
       <div class="topbar">
         <button class="iconbtn" data-close aria-label="Regresar"><svg class="i"><use href="#i-back"/></svg></button>
-        <span class="ttl">Ajustes avanzados</span>
+        <span class="ttl">Ajustes</span>
         <span style="width:40px"></span>
       </div>
       <div class="scroll">
-        <div class="adv" id="advBody">
-          <div class="card"><h4>Estado del servidor</h4><div id="checks" class="small" style="margin:0">Cargando…</div></div>
+        <div class="adv">
           <div class="card">
-            <h4>QR fijo</h4>
-            <input class="input" id="bizName" maxlength="100" placeholder="Nombre del negocio" />
-            <div style="margin-top:10px"><button class="ghost" id="newFixed">Crear QR nuevo</button></div>
-            <p class="small" id="fixedNote">Un QR que ya imprimiste sigue funcionando aunque crees otro.</p>
-          </div>
-          <div class="card">
-            <h4>Webhook de pey</h4>
-            <input class="input mono" id="whUrl" readonly style="font-size:12px" />
-            <button class="ghost" id="copyWh" style="margin-top:8px">Copiar URL</button>
-            <p class="small" id="whWarn"></p>
+            <h4>Nombre del negocio</h4>
+            <input class="input" id="storeName" maxlength="60" autocomplete="organization" placeholder="Nombre del negocio" />
+            <div class="formerr" id="storeErr"></div>
+            <button class="btn primary wide" id="saveStore" style="margin-top:10px" disabled>Guardar</button>
+            <p class="small" id="storeNote">Así te ven en Din, en tu bocina y en los cobros nuevos. Tu QR impreso sigue funcionando igual.</p>
           </div>
           <div class="card" id="simCard" style="display:none">
             <h4>Pruebas</h4>
@@ -606,7 +598,7 @@
         </div></div>
       </div>
       <div class="menu">
-        <button class="it" id="openAdv"><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span><span class="mid">Ajustes avanzados</span><svg class="i end"><use href="#i-chev"/></svg></button>
+        <button class="it" id="openSettings"><span class="ic"><svg class="i"><use href="#i-sliders"/></svg></span><span class="mid">Ajustes<div class="s">Nombre del negocio</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
       </div>
       <button class="linkbtn" id="logoutBtn">Cerrar sesión</button>
     </div>
@@ -642,6 +634,7 @@
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3 20 12 6 21Z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
@@ -858,7 +851,7 @@
   // ---------- cobrar ----------
   $("fab").onclick = () => showCharge({ kind: "fixed" });
   function showCharge(what) {
-    if (what.kind === "fixed" && !fixed) { toast("Aún no hay QR fijo. Créalo en Ajustes avanzados."); return; }
+    if (what.kind === "fixed" && !fixed) { toast("Tu QR se está preparando. Intenta de nuevo en un momento."); return; }
     shown = what;
     clearInterval(expTimer);
     const isFixed = what.kind === "fixed";
@@ -1185,30 +1178,35 @@
   $("notifySound").onchange = (e) => { setPref("notifySound", e.target.checked); if (e.target.checked) Bocina.chime(); };
   $("testVoice").onclick = () => Voice.enqueue({ text: "Recibiste 100 pesos", parts: ["recibiste", "h100", "pesos_fin"], chime: true });
 
-  // ---------- ajustes avanzados (solo el dueño con sesión llega aquí) ----------
-  $("openAdv").onclick = () => { closeSheet(); openLayer("advanced"); };
+  // ---------- ajustes (solo el dueño con sesión llega aquí) ----------
+  $("openSettings").onclick = () => { closeSheet(); renderStore(); openLayer("settings"); };
+  function renderStore() {
+    const demo = !!me?.merchant?.isDemo;
+    $("storeName").value = bizName(); $("storeName").disabled = demo; $("saveStore").disabled = true; $("storeErr").textContent = "";
+    if (demo) $("storeNote").textContent = "En la cuenta demo el nombre no se puede cambiar.";
+  }
+  $("storeName").oninput = () => {
+    const v = $("storeName").value.trim();
+    $("saveStore").disabled = v.length < 2 || v === bizName(); $("storeErr").textContent = "";
+  };
+  $("saveStore").onclick = async () => {
+    $("saveStore").disabled = true;
+    try {
+      const r = await api("/api/account/store", { method: "POST", body: JSON.stringify({ name: $("storeName").value }) });
+      me.merchant.businessName = r.businessName; me.store.name = r.businessName;
+      if (fixed) fixed.name = r.businessName;
+      renderIdentity(); renderStore(); toast("Nombre guardado");
+    } catch (e) { $("storeErr").textContent = e.message; $("saveStore").disabled = false; }
+  };
   async function initSettings() {
     const st = await Bocina.loadStatus();
-    const row = (n, ok, h) => `<div class="set-row"><span>${n}</span><span class="${ok ? "ok-t" : "bad-t"}">${ok ? "✓" : "✕ " + h}</span></div>`;
-    $("checks").innerHTML = row("pey", st.pey, "falta API key") + row("Webhook firmado", st.webhookSecret, "falta secreto")
-      + row("Historial guardado", st.persistentStorage !== false, "se borra en cada despliegue")
-      + row("ElevenLabs", st.elevenlabs, "opcional") + row("Claude", st.claude, "opcional");
-    $("whUrl").value = location.origin + (st.webhookPath || "/webhooks/pey");
-    $("whWarn").textContent = /localhost|127\.0\.0\.1/.test(location.host) ? "Estás en localhost: en el portal usa tu URL de ngrok + /webhooks/pey." : "";
     $("simCard").style.display = st.allowSimulation ? "" : "none";
     const p = prefs();
     if (p.voiceMode === "off") setPref("voiceMode", "elevenlabs");   // "Silencio" ya no existe: para no sonar, se apaga el interruptor
     $("voiceMode").value = prefs().voiceMode; $("cajaSound").checked = !!p.cajaSound; $("notifySound").checked = p.notifySound !== false;
     $("payLinkBtn").hidden = !me?.merchant?.linksEnabled;
-    $("bizName").value = bizName();
-    if (me?.merchant?.isDemo) { $("newFixed").style.display = "none"; $("bizName").disabled = true; $("fixedNote").textContent = "En la cuenta demo el QR fijo no se puede cambiar."; }
     renderIdentity(); syncSpeaker();
   }
-  $("copyWh").onclick = async () => { try { await navigator.clipboard.writeText($("whUrl").value); toast("URL copiada"); } catch { $("whUrl").select(); } };
-  $("newFixed").onclick = async () => {
-    try { fixed = (await api("/api/fixed-qr", { method: "POST", body: JSON.stringify({ name: $("bizName").value.trim() }) })).fixed; renderIdentity(); toast("QR fijo actualizado"); }
-    catch (e) { toast("No se pudo crear: " + e.message, 6000); }
-  };
   async function simulate(n) {
     if (!fixed) { toast("Primero crea tu QR fijo"); return; }
     const amt = parseFloat($("simAmount").value);

@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app import auth, config, merchants, pey, timeutil
 from app.auth import Viewer
 from app.db import connect
+from app.events import bus
 from app.routes.links import links_enabled
 
 log = logging.getLogger("bocina")
@@ -118,6 +119,30 @@ async def me(v: Viewer = Depends(auth.viewer)) -> dict:
         out.update(user={"firstName": v.user["first_name"], "lastName": v.user["last_name"], "phone4": v.user["phone"][-4:]},
                    role=v.role, demoPush=demo_push_left(v))
     return out
+
+
+# --- ajustes: nombre del negocio --------------------------------------------------
+class StoreIn(BaseModel):
+    name: str = Field(max_length=120)
+
+
+@router.post("/api/account/store")
+async def rename_store(body: StoreIn, v: Viewer = Depends(auth.owner)) -> dict:
+    """Cambia el nombre del negocio en Din: la App, la bocina, los comprobantes y el concepto de los cobros nuevos.
+    No crea un QR nuevo: el QR fijo impreso sigue funcionando y, en el banco del cliente, conserva el nombre
+    con el que se creó (ese texto queda grabado en Banxico)."""
+    auth.forbid_demo(v, "Cambiar el nombre del negocio")
+    name = _clean_name(body.name)[:60]
+    if len(name) < 2:
+        raise _err(422, "bad_business", "Escribe el nombre de tu negocio.")
+    with connect() as conn:
+        conn.execute("UPDATE merchants SET business_name=? WHERE id=?", (name, v.merchant_id))
+        conn.execute("UPDATE stores SET name=? WHERE id=?", (name, v.store_id))
+        # Solo en nuestra base: es el nombre que muestran la bocina y la App para el QR fijo
+        conn.execute("UPDATE charges SET concept=? WHERE kind='fixed' AND status='active' AND store_id=?", (name, v.store_id))
+    log.info("Negocio %s ahora se llama %s", v.merchant_id, name)
+    await bus.publish({"type": "fixed"}, v.merchant_id)  # la bocina recarga su QR y su nombre
+    return {"ok": True, "businessName": name}
 
 
 # --- corregir la CLABE si pey la rechazó -----------------------------------------

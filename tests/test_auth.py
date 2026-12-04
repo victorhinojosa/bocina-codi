@@ -326,3 +326,41 @@ def test_clabe_check_digit():
     assert merchants.clabe_problem("032180000118359719") is None  # ejemplo de Banxico
     assert merchants.clabe_problem("032180000118359718")
     assert merchants.bank_for_clabe(BANORTE) == "Banorte"
+
+
+# --- ajustes: nombre del negocio --------------------------------------------------
+def test_owner_renames_the_business_without_a_new_qr(anon, fake_pey):
+    mid, sid = add_merchant(phone="5511112222")
+    add_charge("QRLUPITA", kind="fixed", merchant=(mid, sid))
+    anon.post("/api/auth/login", json={"phone": "5511112222", "pin": "730146"})
+    q = bus.subscribe(mid)
+
+    r = anon.post("/api/account/store", json={"name": "  Tortas   La Güera "})
+
+    assert r.status_code == 200, r.text
+    assert r.json()["businessName"] == "Tortas La Güera"
+    me = anon.get("/api/me").json()
+    assert me["merchant"]["businessName"] == "Tortas La Güera" and me["store"]["name"] == "Tortas La Güera"
+    assert anon.get("/api/fixed-qr").json()["fixed"]["name"] == "Tortas La Güera"  # la bocina muestra el nombre nuevo
+    assert fake_pey["qr"] == []  # el QR impreso no cambia
+    assert q.get_nowait()["type"] == "fixed"
+    bus.unsubscribe(q)
+
+
+def test_rename_rejects_an_empty_name(anon, fake_pey):
+    add_merchant(phone="5511112222")
+    anon.post("/api/auth/login", json={"phone": "5511112222", "pin": "730146"})
+
+    r = anon.post("/api/account/store", json={"name": " x "})
+
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "bad_business"
+
+
+def test_demo_cannot_rename_the_business(client):
+    r = client.post("/api/account/store", json={"name": "Otro nombre"})
+
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "demo_locked"
+
+
+def test_bocina_cannot_rename_the_business(anon):
+    assert anon.post("/api/account/store", json={"name": "Otro nombre"}).status_code == 401
