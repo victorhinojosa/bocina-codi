@@ -110,6 +110,26 @@ def _check_demo_push(v: Viewer, amount: float) -> None:
         raise pey.PeyError(429, "demo_limit", "La demo llegó al límite de cobros al celular de hoy. Prueba con un QR.")
 
 
+def _check_push_limits(v: Viewer, phone: str) -> None:
+    """Límites para todos los negocios: por minuto, por día y por número de cliente (ver config)."""
+    now = timeutil.now_ts()
+    with connect() as conn:
+        last_minute = conn.execute("SELECT COUNT(*) FROM push_sends WHERE merchant_id=? AND at>?",
+                                   (v.merchant_id, now - 60)).fetchone()[0]
+        today = conn.execute("SELECT COUNT(*) FROM push_sends WHERE merchant_id=? AND at>=?",
+                             (v.merchant_id, timeutil.start_of_day())).fetchone()[0]
+        same_phone = conn.execute("SELECT COUNT(*) FROM charges WHERE merchant_id=? AND kind='push' AND phone=? AND created_at>?",
+                                  (v.merchant_id, phone, now - 3600)).fetchone()[0]
+    if last_minute >= config.PUSH_PER_MINUTE:
+        raise pey.PeyError(429, "push_limit", "Estás mandando muchos cobros seguidos. Espera un minuto o usa el QR.")
+    if same_phone >= config.PUSH_PER_PHONE_HOUR:
+        raise pey.PeyError(429, "push_limit",
+                           f"Ya le mandaste {config.PUSH_PER_PHONE_HOUR} cobros a este número en la última hora. Usa el QR.")
+    if today >= config.PUSH_PER_DAY:
+        raise pey.PeyError(429, "push_limit",
+                           f"Llegaste al límite de {config.PUSH_PER_DAY} cobros al celular de hoy. Usa el QR.")
+
+
 @router.post("/api/push")
 async def create_push(body: PushIn, v: Viewer = Depends(auth.owner)) -> dict:
     """Cobro al celular: pey le manda al cliente una solicitud CoDi a su app del banco."""
@@ -119,6 +139,7 @@ async def create_push(body: PushIn, v: Viewer = Depends(auth.owner)) -> dict:
         raise pey.PeyError(422, "bad_phone", "El número debe tener 10 dígitos.")
     amount = round(body.amount, 2)
     _check_demo_push(v, amount)
+    _check_push_limits(v, phone)
     concept, pey_concept = _clean_concept(v, body.concept)
     data = await pey.push(amount, phone, pey_concept, config.PUSH_EXPIRATION, {"source": "bocina-codi"},
                           v.merchant["pey_bank_account_id"])

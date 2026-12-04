@@ -90,7 +90,7 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - Total de hoy (y de ayer) y movimientos de los últimos 30 días agrupados por día, en tiempo real.
 - Cada movimiento muestra el banco y los últimos 4 dígitos de la cuenta de quien pagó.
 - Botón "Cobrar": muestra el QR fijo y permite agregar un monto para generar un QR con monto exacto, que vence a los 15 minutos (el QR fijo nunca vence).
-- Cobro al celular: con el monto y el número del cliente, pey le envía el cobro CoDi a la app de su banco. Queda como pendiente con cuenta regresiva y se confirma al llegar el pago; si vence o falla, se puede reenviar o generar un QR con el mismo monto. Si una misma venta se paga dos veces, se marca como pago duplicado.
+- Cobro al celular: con el monto y el número del cliente, pey le envía el cobro CoDi a la app de su banco. Queda como pendiente con cuenta regresiva y se confirma al llegar el pago; si vence o falla, se puede reenviar o generar un QR con el mismo monto. Si una misma venta se paga dos veces, se marca como pago duplicado. Para que una sesión robada o un error no llene de solicitudes a nadie, cada negocio puede mandar 6 por minuto, 150 al día y 4 por hora al mismo número.
 - Comprobante de "Pago recibido" con el monto en letra, el banco de origen y la clave de rastreo.
 - Búsqueda de pagos y asistente por texto o voz en la misma barra: "¿Cuánto vendí hoy?", "Cóbrale 90 de dos tortas".
 - Perfil con Mi QR para compartir como imagen, cuenta de depósito y ajustes de sonido.
@@ -195,6 +195,7 @@ ngrok http 8000        # o: cloudflared tunnel --url http://localhost:8000
 | `PUBLIC_URL` | No | URL pública `https://` para las páginas de regreso del link de pago (por defecto la del proxy) |
 | `ADMIN_TOKEN` | No | Activa `/api/admin/merchants` (ver negocios) y `/api/admin/merchants/link` (ligar una CLABE ya registrada en pey). Vacío = apagado |
 | `PUSH_EXPIRATION` | No | Segundos que dura una solicitud de cobro al celular (mínimo 360; por defecto 900) |
+| `PUSH_PER_MINUTE` / `PUSH_PER_DAY` / `PUSH_PER_PHONE_HOUR` | No | Límites del cobro al celular de cada negocio (por defecto 6 por minuto, 150 al día y 4 por hora al mismo número) |
 | `FIXED_QR_ID` / `FIXED_QR_STRING` | No | Amarra el QR fijo de la demo; sobrevive reinicios y deploys |
 | `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` | No | Voz natural; sin llave se usa la voz del navegador |
 | `ANTHROPIC_API_KEY` | No | Asistente con lenguaje natural; sin llave usa reglas |

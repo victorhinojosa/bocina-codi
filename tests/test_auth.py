@@ -280,11 +280,12 @@ def test_demo_daily_push_limit(client, fake_pey, monkeypatch):
     assert r.status_code == 429 and "hoy" in r.json()["detail"]["message"]
 
 
-def test_real_merchant_has_no_push_limit(anon, fake_pey):
+def test_real_merchant_skips_the_demo_push_limits(anon, fake_pey):
+    # Más de 3 por sesión y más de $50: solo la demo tiene esos límites (los de todos están en test_charges.py)
     add_merchant(phone="5511112222", bank_account_id="BA_LUPITA")
     anon.post("/api/auth/login", json={"phone": "5511112222", "pin": "730146"})
-    for _ in range(5):
-        assert anon.post("/api/push", json={"amount": 500, "phone": "5512345678"}).status_code == 200
+    for i in range(5):
+        assert anon.post("/api/push", json={"amount": 500, "phone": f"551234567{i}"}).status_code == 200
 
 
 def test_demo_cannot_replace_its_fixed_qr(client, fake_pey):

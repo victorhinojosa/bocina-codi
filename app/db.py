@@ -110,6 +110,7 @@ CREATE TABLE IF NOT EXISTS push_sends (
     session_hash TEXT,
     at INTEGER NOT NULL
 );
+CREATE INDEX IF NOT EXISTS push_sends_merchant ON push_sends(merchant_id, at);
 """
 
 

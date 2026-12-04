@@ -67,6 +67,14 @@ DEMO_PUSH_PER_SESSION = int(env("DEMO_PUSH_PER_SESSION", "3"))
 DEMO_PUSH_PER_DAY = int(env("DEMO_PUSH_PER_DAY", "30"))
 DEMO_PUSH_MAX_AMOUNT = float(env("DEMO_PUSH_MAX_AMOUNT", "50"))
 
+# Límites del cobro al celular para todos los negocios (cada uno manda una solicitud real al banco de alguien).
+# Una tiendita cobra casi todo con el QR; el cobro al celular es para pedidos a distancia o fiado: unas decenas al
+# día en una tienda con mucho movimiento. Los límites dejan pasar eso de sobra y frenan una sesión robada o un
+# error que mande cientos, o que le llene el celular de solicitudes a un mismo cliente.
+PUSH_PER_MINUTE = int(env("PUSH_PER_MINUTE", "6"))        # nadie captura más de uno cada 10 s en el mostrador
+PUSH_PER_DAY = int(env("PUSH_PER_DAY", "150"))            # ~3x lo que manda una tienda muy activa
+PUSH_PER_PHONE_HOUR = int(env("PUSH_PER_PHONE_HOUR", "4"))  # el cobro dura 15 min: 4 = el original y 3 reenvíos
+
 SESSION_DAYS = int(env("SESSION_DAYS", "90"))
 
 # Administración de la plataforma (/api/admin/...). Vacío = apagada. Usa un valor largo y aleatorio.

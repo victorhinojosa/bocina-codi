@@ -53,3 +53,64 @@ def test_fixed_qr_never_expires(anon, fake_pey):
 
     assert r.status_code == 200, r.text
     assert fake_pey["qr"][-1] == {"amount": 0, "expiration": 0, "bank": "BA_LUPITA"}
+
+
+# --- límites del cobro al celular (todos los negocios) ------------------------------
+def send_push(c, phone="5512345678", amount=120):
+    return c.post("/api/push", json={"amount": amount, "phone": phone})
+
+
+def test_real_merchant_has_no_demo_limits(anon, fake_pey):
+    login_as_lupita(anon)
+
+    r = send_push(anon, amount=2500)  # más que el máximo de la demo ($50)
+
+    assert r.status_code == 200, r.text
+    assert fake_pey["push"][-1] == {"amount": 2500, "phone": "5512345678", "bank": "BA_LUPITA"}
+
+
+def test_push_burst_is_limited_per_minute(anon, fake_pey, clock):
+    login_as_lupita(anon)
+    for i in range(config.PUSH_PER_MINUTE):
+        assert send_push(anon, phone=f"55123400{i:02d}").status_code == 200
+
+    r = send_push(anon, phone="5512349999")
+
+    assert r.status_code == 429 and r.json()["detail"]["code"] == "push_limit"
+    assert len(fake_pey["push"]) == config.PUSH_PER_MINUTE  # no llegó a pey
+    clock.now += 61
+    assert send_push(anon, phone="5512349999").status_code == 200
+
+
+def test_same_customer_gets_at_most_four_requests_per_hour(anon, fake_pey, clock):
+    login_as_lupita(anon)
+    for _ in range(config.PUSH_PER_PHONE_HOUR):
+        assert send_push(anon).status_code == 200
+        clock.now += 61
+
+    r = send_push(anon)
+
+    assert r.status_code == 429 and "este número" in r.json()["detail"]["message"]
+    assert send_push(anon, phone="5598765432").status_code == 200  # otro cliente sí
+    clock.now += 3600
+    assert send_push(anon).status_code == 200
+
+
+def test_daily_push_limit(anon, fake_pey, clock, monkeypatch):
+    monkeypatch.setattr(config, "PUSH_PER_DAY", 3)
+    login_as_lupita(anon)
+    for i in range(3):
+        assert send_push(anon, phone=f"55123400{i:02d}").status_code == 200
+
+    r = send_push(anon, phone="5512349999")
+
+    assert r.status_code == 429 and "de hoy" in r.json()["detail"]["message"]
+
+
+def test_limits_are_per_merchant(anon, client, fake_pey):
+    login_as_lupita(anon)
+    for i in range(config.PUSH_PER_MINUTE):
+        assert send_push(anon, phone=f"55123400{i:02d}").status_code == 200
+
+    # La demo (otro negocio) no se ve afectada por los cobros de Lupita
+    assert send_push(client, amount=20).status_code == 200
