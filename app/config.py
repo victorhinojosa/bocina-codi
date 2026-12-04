@@ -56,6 +56,15 @@ FIXED_QR_STRING = env("FIXED_QR_STRING")
 
 DB_PATH = env("DB_PATH", str(ROOT / "bocina.db"))
 
+# Respaldo diario de la base (app/backup.py). Por defecto en la carpeta backups/ junto a la base (en Railway,
+# /data/backups, en el mismo volumen). Se guardan 7 copias diarias y una por semana de las 4 semanas anteriores.
+BACKUP_ENABLED = env("BACKUP_ENABLED", "true").lower() == "true"
+BACKUP_DIR = env("BACKUP_DIR")
+BACKUP_KEEP_DAILY = int(env("BACKUP_KEEP_DAILY", "7"))
+BACKUP_KEEP_WEEKLY = int(env("BACKUP_KEEP_WEEKLY", "4"))
+# Restaurar: nombre de una copia de BACKUP_DIR (ej. bocina-2026-12-01.db). Se aplica al arrancar, una sola vez.
+RESTORE_BACKUP = env("RESTORE_BACKUP")
+
 # Cuenta demo (Ramón): sus credenciales se muestran en /app en computadora para que cualquiera entre.
 # Usa la cuenta CoDi de la API key (sin bankAccountId) y hereda los pagos que había antes de las cuentas.
 DEMO_PHONE = env("DEMO_PHONE")

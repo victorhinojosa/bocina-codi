@@ -16,6 +16,7 @@ Módulos:
   pey        cliente de la API de pey        payments   registrar, anunciar e historial
   auth       celular + PIN, sesiones, bocinas merchants  alta en pey, activación y demo
   recovery   respaldo del webhook            events     SSE a las pantallas
+  backup     copia diaria de la base y restaurar
   routes/    endpoints HTTP
 """
 
@@ -28,7 +29,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app import config, db, merchants
+from app import backup, config, db, merchants
 from app.recovery import recovery
 from app.routes import account, admin, charges, history, links, pages, system, voice, webhooks
 
@@ -38,6 +39,7 @@ log = logging.getLogger("bocina")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    backup.restore_if_requested()  # antes de abrir la base
     db.init_db()
     merchants.seed_demo()
     if not db.storage_is_persistent():
@@ -46,12 +48,15 @@ async def lifespan(_: FastAPI):
             "En Railway agrega un volumen en /data y define DB_PATH=/data/bocina.db.", config.DB_PATH,
         )
     log.info("Zona horaria del negocio: %s", config.BUSINESS_TZ)
-    task = None
+    tasks = []
     if config.PEY_API_KEY and config.RECOVERY_POLL_SECONDS > 0:
-        task = asyncio.create_task(recovery.run())
+        tasks.append(asyncio.create_task(recovery.run()))
         log.info("Respaldo del webhook: cada %d s mientras haya pantallas conectadas", config.RECOVERY_POLL_SECONDS)
+    if config.BACKUP_ENABLED:
+        tasks.append(asyncio.create_task(backup.run()))
+        log.info("Respaldo diario de la base en %s", backup.backup_dir())
     yield
-    if task:
+    for task in tasks:
         task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await task

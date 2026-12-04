@@ -3,16 +3,22 @@
     GET  /api/admin/merchants        negocios registrados, su alta en CoDi y sus pagos
     POST /api/admin/merchants/link   crea una cuenta sobre una CLABE que ya registraste en pey
                                      (no la vuelve a registrar: lee su estado con GET /bank-account/{id})
+    GET  /api/admin/backups          copias diarias de la base
+    POST /api/admin/backups          hacer la copia de hoy ya (si no existe)
+    GET  /api/admin/backups/latest   bajar la copia más reciente (para guardarla fuera de Railway)
+    GET  /api/admin/backups/{name}   bajar una copia
 """
 
+import asyncio
 import hmac
 import logging
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from app import auth, config, merchants, pey
+from app import auth, backup, config, merchants, pey
 from app.db import connect
 
 log = logging.getLogger("bocina")
@@ -99,3 +105,40 @@ async def link_existing(body: LinkIn) -> dict:
     log.info("Admin: cuenta ligada a %s (pey %s, %s)", biz, body.bankAccountId, account.get("codiStatus"))
     return {"ok": True, "businessName": biz, "codiStatus": account.get("codiStatus"), "clabe4": clabe[-4:],
             "holderInPey": account.get("name")}
+
+
+# --- respaldos de la base ----------------------------------------------------------
+def _backup_dict(day, path) -> dict:
+    return {"name": path.name, "date": day.isoformat(), "bytes": path.stat().st_size}
+
+
+@router.get("/api/admin/backups", dependencies=[Depends(require_admin)])
+async def list_backups() -> dict:
+    return {"dir": str(backup.backup_dir()), "backups": [_backup_dict(d, p) for d, p in backup.list_backups()]}
+
+
+@router.post("/api/admin/backups", dependencies=[Depends(require_admin)])
+async def backup_now() -> dict:
+    made = await asyncio.to_thread(backup.run_once)
+    return {"created": made.name if made else None,
+            "backups": [_backup_dict(d, p) for d, p in backup.list_backups()]}
+
+
+def _download(path) -> FileResponse:
+    return FileResponse(path, media_type="application/vnd.sqlite3", filename=path.name)
+
+
+@router.get("/api/admin/backups/latest", dependencies=[Depends(require_admin)])
+async def download_latest() -> FileResponse:
+    backups = backup.list_backups()
+    if not backups:
+        raise HTTPException(404, "Todavía no hay copias")
+    return _download(backups[0][1])
+
+
+@router.get("/api/admin/backups/{name}", dependencies=[Depends(require_admin)])
+async def download_backup(name: str) -> FileResponse:
+    for _, p in backup.list_backups():  # solo nombres de la lista: nada de rutas arbitrarias
+        if p.name == name:
+            return _download(p)
+    raise HTTPException(404, "No existe esa copia")

@@ -123,6 +123,7 @@ app/
   pey.py             Cliente de la API de pey
   payments.py        Registrar un pago (una sola vez), anunciarlo e historial
   recovery.py        Respaldo del webhook: recupera pagos consultando a pey
+  backup.py          Copia diaria de la base, retención y restaurar al arrancar
   events.py          Eventos en vivo (SSE)
   routes/            Endpoints: cobros, historial, webhook, voz, páginas, estado
   static/
@@ -204,6 +205,10 @@ ngrok http 8000        # o: cloudflared tunnel --url http://localhost:8000
 | `RECOVERY_POLL_SECONDS` | No | Cada cuántos segundos el respaldo consulta a pey si hay pantallas conectadas (por defecto 45; 0 = apagado) |
 | `ANNOUNCE_WINDOW_SECONDS` | No | Solo se anuncian en voz los pagos de los últimos N segundos (por defecto 120) |
 | `DB_PATH` | No | Ruta de la base SQLite (en Railway: `/data/bocina.db`) |
+| `BACKUP_ENABLED` | No | Copia diaria de la base (por defecto `true`) |
+| `BACKUP_DIR` | No | Carpeta de las copias (por defecto `backups/` junto a la base: `/data/backups` en Railway) |
+| `BACKUP_KEEP_DAILY` / `BACKUP_KEEP_WEEKLY` | No | Copias diarias que se guardan y semanas anteriores con una copia cada una (por defecto 7 y 4) |
+| `RESTORE_BACKUP` | No | Nombre de una copia para restaurarla al arrancar (ver [Respaldos](#respaldos)). Quitar después |
 | `ALLOW_SIMULATION` | No | Permite simular pagos para pruebas; dejar en `false` en producción |
 
 ## Despliegue
@@ -215,6 +220,26 @@ El servidor necesita un proceso siempre activo (para los eventos en vivo) y un d
 3. En **Variables**, pega el contenido de tu `.env` (Raw Editor) y define `DB_PATH=/data/bocina.db`.
 4. En **Settings → Networking**, genera un dominio público.
 5. Actualiza la URL del webhook en el portal de pey a `https://<tu-dominio>/webhooks/pey`.
+
+### Respaldos
+
+Una vez al día el servidor copia la base a `/data/backups/bocina-AAAA-MM-DD.db` (fecha de `BUSINESS_TZ`), con la API de respaldo de SQLite: la copia es consistente aunque en ese momento lleguen pagos, y se verifica con `PRAGMA integrity_check`. Se guardan las 7 copias diarias más recientes y la más reciente de cada una de las 4 semanas anteriores (se puede volver hasta unas 5 semanas atrás). La copia del día se hace al arrancar si todavía no existe y luego se revisa cada hora.
+
+Esas copias viven en el mismo volumen: sirven si un error o una migración daña la base, no si se pierde el volumen. Para tener una copia fuera de Railway, actívale **Backups** al volumen en Railway y, además, baja una copia de vez en cuando (con `ADMIN_TOKEN`):
+
+```bash
+curl -fsS -H "Authorization: Bearer $ADMIN_TOKEN" https://<tu-dominio>/api/admin/backups/latest -o bocina-$(date +%F).db
+```
+
+**Restaurar una copia**
+
+1. Elige la copia: `GET /api/admin/backups` (con el token) lista los nombres, o entra con `railway ssh` y corre `ls /data/backups`.
+2. En Railway, en **Variables**, agrega `RESTORE_BACKUP=bocina-AAAA-MM-DD.db`. Railway vuelve a desplegar.
+3. Al arrancar, antes de abrir la base, el servidor guarda la base actual como `/data/backups/bocina-antes-de-restaurar-<hora>.db`, borra los archivos `-wal` y `-shm` y pone la copia en `/data/bocina.db`. En los logs aparece `Base restaurada desde …`.
+4. Quita `RESTORE_BACKUP` de las variables. Si se te olvida, no pasa nada: una marca evita que la misma copia se restaure dos veces.
+5. Lo que pasó entre la copia y la restauración (cuentas nuevas, cobros, sesiones) no está en la base restaurada; sigue en `bocina-antes-de-restaurar-…`. Los pagos de las últimas 24 h se recuperan solos: en cuanto se abre una pantalla de un negocio, el respaldo del webhook vuelve a consultar a pey su cuenta (o el QR fijo, en la demo) y los registra sin anunciarlos.
+
+Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por ejemplo con `railway ssh`) y sigue los mismos pasos.
 
 ## API
 
@@ -239,6 +264,8 @@ El servidor necesita un proceso siempre activo (para los eventos en vivo) y un d
 | `POST` | `/api/assistant` | Asistente: responde sobre las ventas o genera un cobro |
 | `POST` | `/api/tts` | Texto a voz |
 | `GET` | `/api/status` | Estado de la configuración |
+| `GET` · `POST` | `/api/admin/backups` | Lista las copias de la base · hace la de hoy si falta (con `ADMIN_TOKEN`) |
+| `GET` | `/api/admin/backups/latest` · `/api/admin/backups/{nombre}` | Baja una copia de la base (con `ADMIN_TOKEN`) |
 
 ## Roadmap
 

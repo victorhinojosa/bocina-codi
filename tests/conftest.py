@@ -22,7 +22,7 @@ from app.db import connect  # noqa: E402
 from app.events import bus  # noqa: E402
 
 SECRET = "whsec_" + base64.b64encode(b"bocina-test-secret-32-bytes-long").decode()
-NOW = 1795600000  # 2026-11-25 01:06:40 UTC = 2026-11-24 19:06:40 en Ciudad de México
+NOW = 1795600000  # 2026-11-25 09:46:40 UTC = 2026-11-25 03:46:40 en Ciudad de México
 DEMO_PHONE, DEMO_PIN = "5500000001", "482915"
 
 
@@ -42,6 +42,7 @@ def client(tmp_path, monkeypatch, clock):
     monkeypatch.setattr(config, "PEY_WEBHOOK_SECRET", SECRET)
     monkeypatch.setattr(config, "PEY_API_KEY", "test-key")
     monkeypatch.setattr(config, "PEY_BASE_URL", "http://pey.invalid")  # ninguna llamada real a pey
+    monkeypatch.setattr(config, "BACKUP_ENABLED", False)  # test_backup.py lo prueba llamando a las funciones
     monkeypatch.setattr(config, "RECOVERY_POLL_SECONDS", 0)  # el ciclo de fondo no corre; las pruebas llaman poll_once
     monkeypatch.setattr(config, "BUSINESS_TZ", "America/Mexico_City")
     monkeypatch.setattr(config, "DEMO_PHONE", DEMO_PHONE)
