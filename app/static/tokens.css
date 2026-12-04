@@ -1,5 +1,9 @@
 /* Din — tokens. Fuente: manual de marca Din */
 /* Fuente: cada página enlaza Plus Jakarta Sans (Google Fonts) en su <head>; @import aquí bloqueaba el render. */
+
+/* `hidden` siempre oculta, aunque la clase del elemento le ponga display (p. ej. .btn es flex, .demo-badge
+   inline-block). Sin esto el aviso "Demo" y "Mandar link de pago" se veían en todas las cuentas. */
+[hidden] { display: none !important; }
 :root {
   --brand: #154781;
   --brand-pressed: #0F3563;
