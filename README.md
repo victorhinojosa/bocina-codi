@@ -97,7 +97,7 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - Registro con CLABE (validada al escribirla, con el nombre del banco) y entrada con celular y PIN.
 - Pantalla de activación mientras Banxico da de alta la CLABE en CoDi; cambia sola al quedar lista.
 - Vincular la bocina del mostrador con un código de 6 dígitos.
-- Ajustes avanzados con el estado del servidor (incluye si el historial está en almacenamiento persistente).
+- Ajustes para cambiar el nombre del negocio (sin crear otro QR: el impreso sigue funcionando).
 - Instalable como app (PWA).
 
 **Demo (`/demo`)**
@@ -211,7 +211,7 @@ ngrok http 8000        # o: cloudflared tunnel --url http://localhost:8000
 El servidor necesita un proceso siempre activo (para los eventos en vivo) y un disco persistente (para SQLite), por lo que se despliega en [Railway](https://railway.com) en lugar de una plataforma serverless.
 
 1. **New Project → Deploy from GitHub repo** y selecciona este repositorio. El comando de arranque se toma de `railway.json`.
-2. En el servicio, agrega un **Volume** montado en `/data` (sin volumen, el historial se borra en cada despliegue; la app lo avisa en Ajustes avanzados).
+2. En el servicio, agrega un **Volume** montado en `/data` (sin volumen, el historial se borra en cada despliegue; el servidor lo avisa en los logs al arrancar).
 3. En **Variables**, pega el contenido de tu `.env` (Raw Editor) y define `DB_PATH=/data/bocina.db`.
 4. En **Settings → Networking**, genera un dominio público.
 5. Actualiza la URL del webhook en el portal de pey a `https://<tu-dominio>/webhooks/pey`.
@@ -227,6 +227,7 @@ El servidor necesita un proceso siempre activo (para los eventos en vivo) y un d
 | `POST` | `/api/auth/login` · `/api/auth/logout` | Entrar con celular y PIN · salir |
 | `GET` | `/api/me` | Persona, negocio y estado de su alta en CoDi |
 | `POST` | `/api/account/bank` | Corregir la CLABE si Banxico la rechazó |
+| `POST` | `/api/account/store` | Cambiar el nombre del negocio (dueño; bloqueado en la demo) |
 | `POST` | `/api/devices/pair` · `/api/devices/claim` | La bocina pide un código · el dueño lo vincula |
 | `POST` | `/api/fixed-qr` | Crea un QR fijo nuevo (dueño; bloqueado en la demo) |
 | `POST` | `/api/charges` | Crea un QR con monto |
