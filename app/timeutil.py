@@ -22,6 +22,11 @@ def now_ts() -> int:
     return int(time.time())
 
 
+def now_ms() -> int:
+    """Milisegundos Unix, para medir la latencia (del aviso de pey a la bocina)."""
+    return int(time.time() * 1000)
+
+
 def local(ts: int) -> datetime:
     return datetime.fromtimestamp(ts, tz())
 

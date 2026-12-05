@@ -89,6 +89,7 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - Anuncio por voz de cada pago, con fila: si llegan varios pagos a la vez se anuncian uno por uno, completos y en orden.
 - Bocina 3D interactiva: botones de volumen y repetir el último pago (también con teclado: ↑ ↓ y U); el LED indica el estado.
 - Registro en vivo de los pagos verificados por pey y de la conexión; avisa en voz si se pierde la conexión.
+- Mide su latencia: cada bocina reporta cuándo empezó a sonar un pago real, con su reloj ajustado al del servidor (tres idas y vueltas, como NTP). La landing publica la mediana y el p95 de los últimos 7 días, del webhook de pey a que suena. El tiempo de pey (del banco a su webhook) no lo controlamos ni lo sumamos: por eso dice "después de que pey confirma".
 
 **App del dueño**
 - Total de hoy (y de ayer) y movimientos de los últimos 30 días agrupados por día, en tiempo real.
@@ -282,6 +283,9 @@ Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por
 | `POST` | `/api/assistant` | Asistente: responde sobre las ventas o genera un cobro |
 | `POST` | `/api/tts` | Texto a voz |
 | `GET` | `/api/status` | Estado de la configuración |
+| `GET` | `/api/latency` | Del webhook a que la bocina suena: mediana y p95 de 7 días (público, sin datos de negocios) |
+| `POST` | `/api/latency/heard` | La bocina reporta cuándo empezó a sonar un pago |
+| `GET` | `/api/time` | Hora del servidor en ms, para que las bocinas ajusten su reloj |
 | `GET` · `POST` | `/api/admin/backups` | Lista las copias de la base · hace la de hoy si falta (con `ADMIN_TOKEN`) |
 | `GET` | `/api/admin/backups/latest` · `/api/admin/backups/{nombre}` | Baja una copia de la base (con `ADMIN_TOKEN`) |
 

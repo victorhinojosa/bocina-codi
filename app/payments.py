@@ -145,13 +145,14 @@ def _find_charge(conn: sqlite3.Connection, payload: dict, qr_id: str, amount: fl
     return row
 
 
-async def record_payment(payload: dict, *, source: str = "webhook") -> dict:
+async def record_payment(payload: dict, *, source: str = "webhook", received_ms: int | None = None) -> dict:
     """Guarda un pago de pey una sola vez (clave: transactionId) y avisa a las pantallas.
 
     - Se anuncia en voz solo si es nuevo y se pagó hace menos de ANNOUNCE_WINDOW_SECONDS.
       Los más viejos (respaldo que llega tarde, webhook reintentado) entran callados al historial.
     - Si ya existía (p. ej. el respaldo lo trajo antes que el webhook), no se repite: solo se anota
       `received_at` cuando por fin llega el webhook.
+    - `received_ms`: cuándo llegó el webhook (ms), para medir cuánto tarda en sonar en la bocina.
     """
     assert source in SOURCES
     simulated = source == "simulation"
@@ -191,9 +192,11 @@ async def record_payment(payload: dict, *, source: str = "webhook") -> dict:
         inserted = conn.execute(
             "INSERT OR IGNORE INTO payments (transaction_id, codi_qr_id, kind, amount, expected_amount, concept,"
             " paid_at, created_at, received_at, source, simulated, phone4, duplicate_sale, payer_bank, payer_clabe4,"
-            " tracking_key, merchant_id, store_id, method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " tracking_key, merchant_id, store_id, method, received_ms)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (tx_id, qr_id, kind, amount, expected, concept, paid_at, now, received_at, source, int(simulated),
-             phone4, int(dup_sale), payer_bank, payer_clabe4, tracking_key, merchant_id, store_id, method),
+             phone4, int(dup_sale), payer_bank, payer_clabe4, tracking_key, merchant_id, store_id, method,
+             received_ms if source == "webhook" else None),
         ).rowcount == 1
         if not inserted:
             if received_at:
@@ -236,6 +239,9 @@ async def record_payment(payload: dict, *, source: str = "webhook") -> dict:
     }
     event["merchantId"], event["storeId"] = merchant_id, store_id
     await bus.publish(event, merchant_id, store_id)
+    if announce and received_ms and source == "webhook":
+        with connect() as conn:
+            conn.execute("UPDATE payments SET published_ms=? WHERE transaction_id=?", (timeutil.now_ms(), tx_id))
     log.info("PAGO %s %s (%s%s): $%.2f qr=%s tx=%s negocio=%s", kind, "SIMULADO" if simulated else "VERIFICADO", source,
              "" if announce else ", sin anunciar", amount, qr_id, tx_id, merchant_id or "?")
     return event

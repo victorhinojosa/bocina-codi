@@ -153,6 +153,10 @@ def init_db() -> None:
             "method": "TEXT",           # CODI | CARD (los links de pago aceptan tarjeta)
             "merchant_id": "TEXT",
             "store_id": "TEXT",
+            # Latencia, en ms Unix: llegó el webhook · se mandó a las pantallas · empezó a sonar en una bocina
+            "received_ms": "INTEGER",
+            "published_ms": "INTEGER",
+            "heard_ms": "INTEGER",
         })
         if "created_at" in added:
             conn.execute("UPDATE payments SET created_at = paid_at WHERE created_at IS NULL")

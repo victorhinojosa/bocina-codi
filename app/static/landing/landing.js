@@ -9,6 +9,18 @@
   const idle = (fn, t = 1500) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: t }) : setTimeout(fn, 200));
 
   // ---------------------------------------------------------------------------
+  // Latencia medida en producción: del aviso de pey a que la bocina suena (solo si hay datos suficientes).
+  // ---------------------------------------------------------------------------
+  fetch("/api/latency").then((r) => r.json()).then((d) => {
+    const el = $("#speed");
+    if (!el || !d.samples || d.samples < 5 || d.medianMs == null) return;
+    const s = (ms) => (ms / 1000).toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    el.innerHTML = `Medido en producción: la bocina suena <b>${s(d.medianMs)} s</b> después de que pey confirma el pago`
+      + ` (mediana de ${d.samples} pagos en ${d.days} días; 95% en menos de ${s(d.p95Ms)} s).`;
+    el.hidden = false;
+  }).catch(() => {});
+
+  // ---------------------------------------------------------------------------
   // Soundwave: barras con la forma de la frase real "Recibiste ochenta y cinco pesos".
   // ---------------------------------------------------------------------------
   // Picos de la frase real (recibiste + n85 + pesos_fin), con el mismo recorte de silencio que la bocina.

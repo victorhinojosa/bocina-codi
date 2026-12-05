@@ -2,9 +2,21 @@
 
 from fastapi import APIRouter
 
-from app import config, db, voice
+from app import config, db, latency, timeutil, voice
 
 router = APIRouter()
+
+
+@router.get("/api/time")
+async def server_time() -> dict:
+    """Hora del servidor en ms: las bocinas ajustan su reloj con esto para reportar cuándo sonó un pago."""
+    return {"serverMs": timeutil.now_ms()}
+
+
+@router.get("/api/latency")
+async def latency_stats() -> dict:
+    """Del aviso de pey a que la bocina suena: mediana y p95 de los últimos 7 días (sin datos de ningún negocio)."""
+    return latency.stats()
 
 
 @router.get("/api/status")

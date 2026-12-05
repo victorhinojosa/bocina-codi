@@ -351,12 +351,18 @@ import { createDinStage } from "/static/din-stage.js";
     payment: (p) => {
       // cada pago entra a la fila; se anuncia completo y en orden
       logPayment(p);   // el log se escribe al llegar (aunque la voz esté en fila)
-      Voice.enqueue({ text: p.speech, parts: p.speechParts, chime: true, gap: 700, onStart: () => { Speaker.payment(p); Speaker.bump(); } });
+      Voice.enqueue({ text: p.speech, parts: p.speechParts, chime: true, gap: 700, onStart: () => { Speaker.payment(p); Speaker.bump(); heard(p); } });
     },
     history: (p) => logPayment(p),   // pago viejo recuperado: solo al registro, sin voz
     fixed: async () => { await loadFixed(); renderBase(); },
   });
   async function loadFixed() { try { fixed = (await api("/api/fixed-qr")).fixed; } catch {} }
+  // Latencia: la bocina avisa cuándo empezó a sonar un pago real (con la hora del servidor).
+  // Solo si de verdad puede sonar: una bocina muda no cuenta como "lo dijo".
+  function heard(p) {
+    if (p.simulated || !p.transactionId || !Bocina.soundUnlocked) return;
+    api("/api/latency/heard", { method: "POST", quiet: true, body: JSON.stringify({ transactionId: p.transactionId, heardMs: Math.round(Bocina.serverNow()) }) }).catch(() => {});
+  }
 
   // ---------- burbuja de texto (último pago) ----------
   function showBubble(you, pey, ms = 7000) {

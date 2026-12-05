@@ -6,8 +6,9 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
+from pydantic import BaseModel, Field
 
-from app import auth, corte, payments, timeutil, voice
+from app import auth, corte, latency, payments, timeutil, voice
 from app.auth import Viewer
 from app.events import bus
 from app.recovery import recovery
@@ -26,6 +27,17 @@ async def last_payment(v: Viewer = Depends(auth.viewer)) -> dict:
     sim = "Simulación. " if p["simulated"] else ""
     return {"payment": p, "speech": f"{sim}Último pago: {money_words(p['amount'])}, {timeutil.spoken_time(p['paidAt'])}.",
             "speechParts": voice.last_payment_parts(p["amount"], p["paidAt"], p["simulated"])}
+
+
+class HeardIn(BaseModel):
+    transactionId: str = Field(min_length=1, max_length=100)
+    heardMs: int = Field(gt=0)
+
+
+@router.post("/api/latency/heard")
+async def payment_heard(body: HeardIn, v: Viewer = Depends(auth.viewer)) -> dict:
+    """La bocina empezó a decir este pago (hora en ms, ya corregida al reloj del servidor)."""
+    return {"recorded": latency.record_heard(v.merchant_id, body.transactionId, body.heardMs)}
 
 
 @router.get("/api/payments")

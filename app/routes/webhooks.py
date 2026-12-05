@@ -21,6 +21,7 @@ PAYMENT_EVENTS = ("codi.qr.payment_received", "codi.pn.payment_received")
 @router.post("/", include_in_schema=False)  # por si la URL del webhook quedó sin /webhooks/pey
 @router.post("/webhooks/pey")
 async def pey_webhook(request: Request) -> JSONResponse:
+    received_ms = timeutil.now_ms()  # antes de todo: la latencia que presumimos incluye verificar la firma
     raw = (await request.body()).decode("utf-8")
     headers = {k.lower(): v for k, v in request.headers.items()}
 
@@ -52,12 +53,13 @@ async def pey_webhook(request: Request) -> JSONResponse:
     if event_type in PAYMENT_EVENTS:
         if not payload.get("transactionId"):
             payload["transactionId"] = f"wh-{webhook_id}"
-        await record_payment(payload, source="webhook")
+        await record_payment(payload, source="webhook", received_ms=received_ms)
     elif event_type == "payment_link.status_updated" and payload.get("paymentLinkId"):
         # Link de pago: cada transacción pagada entra como un pago (una sola vez por transactionId)
         for tx in payload.get("transactions") or []:
             if tx.get("transactionId"):
-                await record_payment(pey.link_transaction_payload(payload["paymentLinkId"], tx), source="webhook")
+                await record_payment(pey.link_transaction_payload(payload["paymentLinkId"], tx), source="webhook",
+                                     received_ms=received_ms)
         if payload.get("status") == "PROCESSING":  # el cliente está pagando: la App refresca el pendiente
             with connect() as conn:
                 row = conn.execute("SELECT merchant_id FROM charges WHERE id=?", (payload["paymentLinkId"],)).fetchone()

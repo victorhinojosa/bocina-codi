@@ -6,12 +6,14 @@ El pago entra igual que en producción (webhook firmado de pey → SSE → bocin
 import re
 import time
 
+import httpx
 from playwright.sync_api import Page, expect
 
 from .conftest import fixed_payment, link_payment, push_payment
 
-# Del webhook de pey a la bocina anunciándolo, en esta máquina. En producción se mide aparte (latencia real).
-ANNOUNCE_BUDGET_S = 3.0
+# Del webhook a la bocina, en esta máquina. En producción se mide igual y se publica en /api/latency.
+ANNOUNCE_BUDGET_S = 3.0   # visto desde la prueba, de punta a punta
+LATENCY_BUDGET_MS = 1000  # webhook recibido -> la bocina empieza a sonar (lo reporta la bocina)
 
 # Cuenta lo que suena: chime() es la campana; Voice.enqueue() es la frase hablada.
 SPY = """
@@ -57,23 +59,20 @@ def test_desktop_stage_announces_a_real_payment(page: Page, server, webhook):
     expect(app.get_by_text("Abarrotes Ramón").first).to_be_attached()  # la App entró sola como el demo
     wait_for_live_streams(page, 3)  # página, bocina y App
 
-    # la bocina anota el instante exacto (reloj de esta máquina) en que el pago aparece en su registro
-    frame = next(f for f in page.frames if "/bocina" in f.url)
-    frame.evaluate("""() => new MutationObserver((_, o) => {
-        if (document.getElementById("paylog").textContent.includes("Pago verificado por pey")) {
-          window.__shownAt = Date.now(); o.disconnect();
-        }
-      }).observe(document.getElementById("paylog"), { childList: true, subtree: true })""")
-
-    sent_at = time.time() * 1000
     webhook(fixed_payment("TX-E2E-DESK", 0.01))
+    # tope grueso, visto desde la prueba (incluye mandar el webhook desde aquí)
     expect(speaker.locator("#paylog")).to_contain_text("Pago verificado por pey · $0.01", timeout=ANNOUNCE_BUDGET_S * 1000)
-    elapsed_ms = frame.evaluate("window.__shownAt") - sent_at
-    print(f"\nwebhook -> bocina: {elapsed_ms:.0f} ms")
-    assert elapsed_ms < ANNOUNCE_BUDGET_S * 1000
-
     expect(app.locator("#receipt.on")).to_contain_text("$0.01")  # el celular del dueño imprime el comprobante
     expect(page.locator("#recentDesk")).to_contain_text("$0.01")  # y aparece en "Pagos reales en esta demo"
+
+    # La cifra fina la reporta la bocina: del webhook recibido a que empezó a sonar, con su reloj ajustado
+    # al del servidor (el de Chromium puede ir desfasado; aquí se vio casi un segundo). Es la que se presume.
+    deadline = time.time() + 5
+    while (stats := httpx.get(server + "/api/latency").json())["samples"] < 1:
+        assert time.time() < deadline, stats
+        page.wait_for_timeout(200)
+    print(f"\nwebhook recibido -> bocina sonando: {stats['medianMs']} ms (dentro del servidor: {stats['serverMedianMs']} ms)")
+    assert 0 <= stats["medianMs"] < LATENCY_BUDGET_MS
 
 
 def test_desktop_demo_does_not_touch_your_own_session(page: Page, server):

@@ -253,6 +253,22 @@
   })();
 
   // ---------- eventos en vivo ----------
+  // Diferencia entre el reloj del servidor y el de este aparato, para medir la latencia con la hora del servidor
+  // aunque el reloj del celular esté adelantado. Como NTP: 3 idas y vueltas, se queda la más rápida (menos error).
+  let clockOffset = 0;
+  const serverNow = () => Date.now() + clockOffset;
+  async function syncClock() {
+    let best = null;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const t0 = Date.now();
+        const { serverMs } = await (await fetch("/api/time", { cache: "no-store" })).json();
+        const t1 = Date.now();
+        if (serverMs && (!best || t1 - t0 < best.rtt)) best = { rtt: t1 - t0, offset: serverMs - (t0 + t1) / 2 };
+      } catch {}
+    }
+    if (best) clockOffset = best.offset;
+  }
   function connect(handlers) {
     const live = $("live");
     let es = null, watchdog = null, lastBeat = 0, isOn = false;
@@ -264,7 +280,7 @@
     function open() {
       if (es) es.close();
       es = new EventSource(DEMO ? "/api/events?demo=1" : "/api/events");
-      es.addEventListener("hello", () => { beat(); setLive(true, "En vivo"); handlers.hello?.(); });
+      es.addEventListener("hello", () => { beat(); setLive(true, "En vivo"); handlers.hello?.(); syncClock(); });
       es.addEventListener("ping", () => { beat(); if (!isOn) setLive(true, "En vivo"); });
       for (const type of ["payment", "history", "fixed", "pending", "account"]) {   // history = pago recuperado o tardío, sin voz; account = cambió el alta en CoDi
         es.addEventListener(type, (ev) => { beat(); handlers[type]?.(JSON.parse(ev.data)); });
@@ -321,7 +337,7 @@
     drawDinLogo, DEMO,
     $, money, hhmm, esc, sleep, api, toast, prefs, setPref,
     loadStatus, get status() { return status; },
-    unlockAudio, chime, Voice, Clips, connect, dictate, askAssistant, volume, setVolume,
+    unlockAudio, chime, Voice, Clips, connect, serverNow, dictate, askAssistant, volume, setVolume,
     get soundUnlocked() { return unlocked; },
     // ¿Puede sonar ya? (al volver de otra app el celular puede tener el audio en pausa hasta otro toque)
     audioReady() { return !!audioCtx && audioCtx.state === "running"; },
