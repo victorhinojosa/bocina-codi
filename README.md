@@ -96,7 +96,8 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - Botón "Cobrar": muestra el QR fijo y permite agregar un monto para generar un QR con monto exacto, que vence a los 15 minutos (el QR fijo nunca vence).
 - Cobro al celular: con el monto y el número del cliente, pey le envía el cobro CoDi a la app de su banco. Queda como pendiente con cuenta regresiva y se confirma al llegar el pago; si vence o falla, se puede reenviar o generar un QR con el mismo monto. Si una misma venta se paga dos veces, se marca como pago duplicado. Para que una sesión robada o un error no llene de solicitudes a nadie, cada negocio puede mandar 6 por minuto, 150 al día y 4 por hora al mismo número.
 - Comprobante de "Pago recibido" con el monto en letra, el banco de origen y la clave de rastreo.
-- Búsqueda de pagos y asistente por texto o voz en la misma barra: "¿Cuánto vendí hoy?", "Cóbrale 90 de dos tortas".
+- Corte del día (toca la tarjeta de Hoy): total y ticket promedio, comparación con ayer y con el mismo día de la semana pasada (si es hoy, hasta esta misma hora), pagos por hora, cuánto entró por cada tipo de cobro y qué revisar: pagos con otro monto, ventas pagadas dos veces, cobros sin pagar y pagos que trajo el respaldo. Se escucha en voz, se comparte por WhatsApp y se baja para Excel. Se puede ver cualquier día del último año.
+- Búsqueda de pagos y asistente por texto o voz en la misma barra: "¿Cuánto vendí hoy?", "¿Cómo me fue hoy?", "Cóbrale 90 de dos tortas".
 - Perfil con Mi QR para compartir como imagen, cuenta de depósito y ajustes de sonido.
 - Registro con CLABE (validada al escribirla, con el nombre del banco) y entrada con celular y PIN.
 - Pantalla de activación mientras Banxico da de alta la CLABE en CoDi; cambia sola al quedar lista.
@@ -275,6 +276,8 @@ Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por
 | `POST` | `/api/push/{id}/dismiss` | Quita de la lista un cobro al celular pendiente |
 | `POST` | `/api/links` | Crea un link de pago (tarjeta o CoDi) para mandar por WhatsApp |
 | `GET` | `/api/payments` | Pagos, cobros al celular pendientes y totales de hoy y ayer |
+| `GET` | `/api/corte?fecha=AAAA-MM-DD` | Corte del día (dueño): totales, por hora, por tipo, comparaciones y qué revisar; sin fecha es hoy |
+| `GET` | `/api/corte.csv?fecha=AAAA-MM-DD` | Los pagos verificados del día para Excel |
 | `GET` | `/api/last-payment` | Último pago, con la frase para anunciarlo |
 | `POST` | `/api/assistant` | Asistente: responde sobre las ventas o genera un cobro |
 | `POST` | `/api/tts` | Texto a voz |

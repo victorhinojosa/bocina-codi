@@ -271,6 +271,42 @@
   .switch:checked { background: var(--brand); } .switch:checked::after { left: 21px; }
 
   /* ---------- ajustes ---------- */
+  /* corte del día */
+  .today.tap { cursor: pointer; }
+  .today .see { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; opacity: .85; }
+  .today .see svg { width: 14px; height: 14px; }
+  .ct { padding: 0 var(--space-4) 36px; display: flex; flex-direction: column; gap: var(--space-3); }
+  .ct-day { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ct-day .lbl { font-size: 15px; font-weight: 700; text-align: center; flex: 1; }
+  .ct-day .lbl::first-letter { text-transform: uppercase; }
+  .ct-day .iconbtn:disabled { opacity: .3; }
+  .ct-hero { background: var(--brand); color: var(--on-brand); border-radius: var(--radius-xl); padding: var(--space-5); }
+  .ct-hero .k { font-size: 13px; font-weight: 600; opacity: .85; }
+  .ct-hero .total { font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; }
+  .ct-hero .sub { font-size: 13px; font-weight: 600; opacity: .9; margin-top: 6px; }
+  .ct-cmp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .ct-cmp span { background: rgba(255,255,255,.14); border-radius: var(--radius-full); padding: 5px 10px; font-size: 12px; font-weight: 600; }
+  .ct h4 { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--ink-muted); letter-spacing: .02em; }
+  .ct-read { font-size: 13px; font-weight: 600; min-height: 18px; margin-bottom: 8px; }
+  .ct-read b { font-weight: 800; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 96px; border-bottom: 1px solid var(--line); }
+  .bars button { flex: 1; height: 100%; border: 0; padding: 0; background: none; display: flex; align-items: flex-end; cursor: pointer; }
+  .bars i { display: block; width: 100%; background: var(--brand); border-radius: 4px 4px 0 0; }
+  .bars button.sel i { background: var(--brand-pressed); }
+  .bars button:not(.sel):hover i { opacity: .8; }
+  .bars-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .ct-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ct-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .ct-row .n { color: var(--ink-muted); font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .ct-row b { font-variant-numeric: tabular-nums; }
+  .ct-flag { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: 14px; line-height: 1.4; }
+  .ct-flag svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+  .ct-flag.warn svg { color: var(--pending); }
+  .ct-flag.ok svg { color: var(--success); }
+  .ct-flag.info svg { color: var(--brand); }
+  .ct-acts { display: flex; gap: 8px; }
+  .ct-acts .btn { text-decoration: none; }
+  .ct .empty { text-align: center; color: var(--ink-muted); font-size: 14px; padding: 18px 0 6px; }
   .adv { padding: 4px var(--space-4) 30px; display: flex; flex-direction: column; gap: var(--space-3); }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px; }
   .card h4 { margin: 0 0 8px; font-size: 11px; line-height: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); }
@@ -435,10 +471,10 @@
           <button class="mic" id="micBtn" aria-label="Preguntar por voz"><svg class="i"><use href="#i-mic"/></svg></button>
         </label>
         <div id="answer"></div>
-        <div class="today">
-          <div class="k"><span>Hoy</span><span class="yest" id="yest"></span></div>
+        <div class="today tap" id="todayCard" role="button" tabindex="0" aria-label="Ver el corte de hoy">
+          <div class="k"><span>Hoy</span><span class="see">Ver corte<svg class="i"><use href="#i-chev"/></svg></span></div>
           <div class="total tabular" id="total">$0.00</div>
-          <div class="sub"><span id="count">0 pagos</span><span class="dot off" id="conn"><i></i><span>Conectando…</span></span></div>
+          <div class="sub"><span><span id="count">0 pagos</span> · <span id="yest"></span></span><span class="dot off" id="conn"><i></i><span>Conectando…</span></span></div>
         </div>
         <div class="list" id="list"></div>
         <footer class="powered home-foot"><img src="/static/pey-codi.svg" alt="pey × CoDi" /></footer>
@@ -504,6 +540,16 @@
           <button class="btn primary" id="shareQr"><svg class="i"><use href="#i-share"/></svg>Compartir QR</button>
         </div>
       </div>
+    </section>
+
+    <!-- ================= CORTE DEL DÍA ================= -->
+    <section class="screen layer" id="corte">
+      <div class="topbar">
+        <button class="iconbtn" data-close aria-label="Regresar"><svg class="i"><use href="#i-back"/></svg></button>
+        <span class="ttl">Corte del día</span>
+        <button class="iconbtn" id="corteShare" aria-label="Compartir el corte"><svg class="i"><use href="#i-share"/></svg></button>
+      </div>
+      <div class="scroll"><div class="ct" id="corteBody"></div></div>
     </section>
 
     <!-- ================= AJUSTES ================= -->
@@ -598,6 +644,7 @@
         </div></div>
       </div>
       <div class="menu">
+        <button class="it" id="openCorte"><span class="ic"><svg class="i"><use href="#i-receipt"/></svg></span><span class="mid">Corte del día<div class="s">Cuánto entró, cómo y a qué hora</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
         <button class="it" id="openSettings"><span class="ic"><svg class="i"><use href="#i-sliders"/></svg></span><span class="mid">Ajustes<div class="s">Nombre del negocio</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
       </div>
       <button class="linkbtn" id="logoutBtn">Cerrar sesión</button>
@@ -750,8 +797,9 @@
       pending.forEach((x) => { if (x.status === "expired") expiredSeen.add(x.id); });
       $("total").textContent = money(d.todayTotal);
       $("count").textContent = `${d.todayCount} ${d.todayCount === 1 ? "pago" : "pagos"}`;
-      $("yest").textContent = `Ayer ${money(d.yesterdayTotal || 0)}`;
+      $("yest").textContent = `ayer ${money(d.yesterdayTotal || 0)}`;
       renderList();
+      if ($("corte").classList.contains("on") && corteData?.isToday) loadCorte(corteData.date, true);
     } catch {}
   }
   function matches(p, q) {
@@ -1180,6 +1228,101 @@
   $("testVoice").onclick = () => Voice.enqueue({ text: "Recibiste 100 pesos", parts: ["recibiste", "h100", "pesos_fin"], chime: true });
 
   // ---------- ajustes (solo el dueño con sesión llega aquí) ----------
+  // ---------- corte del día ----------
+  let corteData = null, corteHour = null;
+  const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const shiftDay = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const hourLbl = (h) => `${String(h).padStart(2, "0")}:00`;
+  const pct = (ch) => ch == null ? null : `${ch > 0 ? "▲" : ch < 0 ? "▼" : "="} ${Math.abs(ch)}%`;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const demoQ = () => (Bocina.DEMO ? "&demo=1" : "");
+  function openCorte(iso) { closeSheet(); openLayer("corte"); loadCorte(iso || isoToday()); }
+  async function loadCorte(iso, quiet = false) {
+    if (!quiet) $("corteBody").innerHTML = `<div class="empty">Cargando…</div>`;
+    try {
+      const c = await api(`/api/corte?fecha=${iso}`);
+      if (!corteData || corteData.date !== c.date) corteHour = null;
+      corteData = c; renderCorte();
+    } catch (e) { $("corteBody").innerHTML = `<div class="empty">${esc(e.message || "No se pudo cargar el corte")}</div>`; }
+  }
+  function renderCorte() {
+    const c = corteData, cmp = c.compare;
+    const vsY = cmp.asOfNow ? "ayer a esta hora" : "el día anterior";
+    const vsW = cmp.asOfNow ? `el ${cmp.lastWeek.weekday} pasado a esta hora` : `el ${cmp.lastWeek.weekday} anterior`;
+    const chip = (x, ref) => x.change == null ? `<span>Sin ventas ${esc(ref)}</span>` : `<span>${pct(x.change)} vs ${esc(ref)}</span>`;
+    // horas a mostrar: de 8 am a 8 pm, más las horas con pagos fuera de ese rango
+    const act = c.hours.filter((h) => h.count).map((h) => h.hour);
+    const lo = Math.min(8, ...act), hi = Math.max(20, ...act);
+    const hrs = c.hours.slice(lo, hi + 1), max = Math.max(...hrs.map((h) => h.total), 0);
+    if (corteHour == null) corteHour = c.bestHour;
+    const f = c.flags, flags = [];
+    if (f.amountMismatch) flags.push(["warn", "bell", `${plural(f.amountMismatch, "pago llegó", "pagos llegaron")} con otro monto del que cobraste.`]);
+    if (f.duplicateSale) flags.push(["warn", "bell", `${plural(f.duplicateSale, "venta se pagó", "ventas se pagaron")} dos veces. Revisa si hay que devolver.`]);
+    if (f.unpaidCount) flags.push(["info", "clock", `${plural(f.unpaidCount, "cobro", "cobros")} al celular o por link sin pagar, por ${money(f.unpaidTotal)}.`]);
+    if (f.recovered) flags.push(["info", "shield", `${plural(f.recovered, "pago lo trajo", "pagos los trajo")} el respaldo: el aviso de pey no llegó a tiempo, pero no se perdió.`]);
+    if (f.simulatedExcluded) flags.push(["info", "sparkle", `${plural(f.simulatedExcluded, "simulación no cuenta", "simulaciones no cuentan")} en el total.`]);
+    if (!flags.length && c.count) flags.push(["ok", "check", "Todo cuadra: cada pago llegó con el monto que cobraste."]);
+    const sel = corteHour != null ? c.hours[corteHour] : null;
+    $("corteBody").innerHTML = `
+      <div class="ct-day">
+        <button class="iconbtn" id="ctPrev" aria-label="Día anterior"><svg class="i"><use href="#i-back"/></svg></button>
+        <span class="lbl">${esc(c.label)}</span>
+        <button class="iconbtn" id="ctNext" aria-label="Día siguiente" ${c.isToday ? "disabled" : ""}><svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+      <div class="ct-hero">
+        <div class="k">${c.isToday ? "Llevas" : "Vendiste"}</div>
+        <div class="total tabular">${money(c.total)}</div>
+        <div class="sub">${plural(c.count, "pago", "pagos")}${c.count ? ` · ticket promedio ${money(c.average)}` : ""}${c.cardCount ? ` · ${plural(c.cardCount, "con tarjeta", "con tarjeta")}` : ""}</div>
+        <div class="ct-cmp">${chip(cmp.yesterday, vsY)}${chip(cmp.lastWeek, vsW)}</div>
+      </div>
+      <div class="card">
+        <h4>Por hora</h4>
+        <div class="ct-read" id="ctRead" aria-live="polite">${c.count ? hourRead(sel) : "Todavía no hay pagos."}</div>
+        <div class="bars" role="group" aria-label="Pagos por hora${c.bestHour != null ? `; la mejor hora fue a las ${hourLbl(c.bestHour)}` : ""}">
+          ${hrs.map((h) => `<button data-h="${h.hour}" class="${h.hour === corteHour ? "sel" : ""}" aria-label="${hourLbl(h.hour)}: ${money(h.total)}, ${plural(h.count, "pago", "pagos")}"><i style="height:${max ? Math.max(h.total ? 4 : 0, Math.round(h.total / max * 100)) : 0}%"></i></button>`).join("")}
+        </div>
+        <div class="bars-x"><span>${hourLbl(lo)}</span><span>${hourLbl(Math.round((lo + hi + 1) / 2))}</span><span>${hourLbl(hi + 1)}</span></div>
+      </div>
+      ${c.byKind.length ? `<div class="card"><h4>Cómo te pagaron</h4>
+        ${c.byKind.map((k) => `<div class="ct-row"><span>${esc(k.label)}<span class="n">${plural(k.count, "pago", "pagos")}${k.cardCount ? ` · ${k.cardCount} con tarjeta` : ""}</span></span><b>${money(k.total)}</b></div>`).join("")}
+        ${c.biggest ? `<div class="ct-row"><span>Pago más grande<span class="n">${hhmm(c.biggest.paidAt)}</span></span><b>${money(c.biggest.amount)}</b></div>` : ""}
+        ${c.firstAt ? `<div class="ct-row"><span>Primer y último</span><b>${hhmm(c.firstAt)} – ${hhmm(c.lastAt)}</b></div>` : ""}
+      </div>` : ""}
+      ${flags.length ? `<div class="card"><h4>Para revisar</h4>${flags.map(([k, ic, t]) => `<div class="ct-flag ${k}">${ICON(ic)}<span>${esc(t)}</span></div>`).join("")}</div>` : ""}
+      <div class="ct-acts">
+        <button class="btn ghostblue" id="ctSpeak">${ICON("speaker")}Escuchar</button>
+        <a class="btn" id="ctCsv" href="/api/corte.csv?fecha=${c.date}${demoQ()}" download>${ICON("receipt")}Excel (CSV)</a>
+      </div>`;
+    $("ctPrev").onclick = () => loadCorte(shiftDay(c.date, -1));
+    $("ctNext").onclick = () => !c.isToday && loadCorte(shiftDay(c.date, 1));
+    $("ctSpeak").onclick = () => { Bocina.unlockAudio(); Voice.enqueue({ text: c.speech }); };
+    $("corteBody").querySelectorAll(".bars button").forEach((b) => {
+      const pick = () => { corteHour = +b.dataset.h; $("corteBody").querySelectorAll(".bars button").forEach((x) => x.classList.toggle("sel", x === b)); $("ctRead").innerHTML = hourRead(c.hours[corteHour]); };
+      b.onclick = pick; b.onmouseenter = pick; b.onfocus = pick;
+    });
+  }
+  function hourRead(h) {
+    if (!h) return "";
+    const best = corteData.bestHour === h.hour ? " · tu mejor hora" : "";
+    return `${hourLbl(h.hour)}–${hourLbl(h.hour + 1)} · <b>${money(h.total)}</b> · ${plural(h.count, "pago", "pagos")}${best}`;
+  }
+  function corteText(c) {
+    const lines = [`Corte de ${bizName()} · ${c.label} (${c.date})`, `Total: ${money(c.total)} en ${plural(c.count, "pago", "pagos")}`];
+    c.byKind.forEach((k) => lines.push(`${k.label}: ${money(k.total)} (${k.count})`));
+    if (c.bestHour != null && c.count) lines.push(`Mejor hora: ${hourLbl(c.bestHour)}–${hourLbl(c.bestHour + 1)}`);
+    lines.push("Con Din · pagos CoDi verificados por pey");
+    return lines.join("\n");
+  }
+  $("corteShare").onclick = async () => {
+    if (!corteData) return;
+    const text = corteText(corteData);
+    try { if (navigator.share) { await navigator.share({ title: "Corte del día", text }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(text); toast("Corte copiado. Pégalo donde quieras."); } catch { toast("No se pudo copiar"); }
+  };
+  $("todayCard").onclick = () => openCorte();
+  $("todayCard").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCorte(); } };
+  $("openCorte").onclick = () => openCorte();
+
   $("openSettings").onclick = () => { closeSheet(); renderStore(); openLayer("settings"); };
   function renderStore() {
     const demo = !!me?.merchant?.isDemo;

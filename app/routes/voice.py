@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app import auth, config, timeutil
+from app import auth, config, corte, timeutil
 from app.auth import Viewer
 from app.payments import today_summary
 from app.speech import money_words
@@ -82,6 +82,16 @@ def _context_for_assistant(merchant_id: str) -> str:
         lines.append(f"- {timeutil.spoken_time(p['paidAt'])} · {money_words(p['amount'])} · {p['concept'] or 'sin concepto'} · {tipo}{sim}")
     if not s["payments"]:
         lines.append("- (sin pagos hoy)")
+    c = corte.corte(merchant_id, corte.today())
+    yest, lw = c["compare"]["yesterday"], c["compare"]["lastWeek"]
+    lines += [
+        "Corte de hoy (para '¿cómo me fue?', 'el corte', 'mi mejor hora'):",
+        f"- Resumen hablado: {c['speech']}",
+        f"- Ayer a esta misma hora: {money_words(yest['total'])} en {yest['count']} pagos",
+        f"- El {lw['weekday']} pasado a esta misma hora: {money_words(lw['total'])} en {lw['count']} pagos",
+        *[f"- {k['label']}: {money_words(k['total'])} en {k['count']} pagos" for k in c["byKind"]],
+        f"- Cobros al celular o links sin pagar hoy: {c['flags']['unpaidCount']}",
+    ]
     return "\n".join(lines)
 
 
@@ -89,6 +99,8 @@ def fallback_assistant(text: str, merchant_id: str) -> dict:
     """Sin Claude: reglas simples para que el demo no se caiga."""
     t = text.lower()
     s = today_summary(merchant_id, limit=10)
+    if any(w in t for w in ("cómo me fue", "como me fue", "corte", "resumen", "mejor hora", "cómo voy", "como voy")):
+        return {"intent": "query", "amount": None, "concept": None, "answer": corte.corte(merchant_id, corte.today())["speech"]}
     if any(w in t for w in ("cuánto", "cuanto", "total", "vendí", "vendi", "llevo")):
         return {"intent": "query", "amount": None, "concept": None,
                 "answer": f"Hoy llevas {money_words(s['todayTotal'])} en {s['todayCount']} pagos."}

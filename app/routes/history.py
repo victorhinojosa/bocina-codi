@@ -2,11 +2,12 @@
 
 import asyncio
 import json
+from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, Request
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import Response, StreamingResponse
 
-from app import auth, payments, timeutil, voice
+from app import auth, corte, payments, timeutil, voice
 from app.auth import Viewer
 from app.events import bus
 from app.recovery import recovery
@@ -30,6 +31,34 @@ async def last_payment(v: Viewer = Depends(auth.viewer)) -> dict:
 @router.get("/api/payments")
 async def list_payments(limit: int = 50, days: int = 1, v: Viewer = Depends(auth.owner)) -> dict:
     return payments.today_summary(v.merchant_id, min(limit, 500), min(days, 90))
+
+
+def _corte_day(fecha: str | None) -> date:
+    """AAAA-MM-DD en la zona del negocio; vacío = hoy. Nada del futuro ni de hace más de un año."""
+    today = corte.today()
+    if not fecha:
+        return today
+    try:
+        d = date.fromisoformat(fecha)
+    except ValueError:
+        raise HTTPException(422, {"code": "bad_date", "message": "La fecha va como AAAA-MM-DD."})
+    if d > today or d < today - timedelta(days=366):
+        raise HTTPException(422, {"code": "bad_date", "message": "Elige un día del último año, hasta hoy."})
+    return d
+
+
+@router.get("/api/corte")
+async def corte_del_dia(fecha: str | None = None, v: Viewer = Depends(auth.owner)) -> dict:
+    """Corte del día: total, por tipo de cobro, por hora, comparación con ayer y la semana pasada, y qué revisar."""
+    return corte.corte(v.merchant_id, _corte_day(fecha))
+
+
+@router.get("/api/corte.csv")
+async def corte_csv(fecha: str | None = None, v: Viewer = Depends(auth.owner)) -> Response:
+    d = _corte_day(fecha)
+    return Response(corte.csv_text(v.merchant_id, d), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="corte-din-{d.isoformat()}.csv"',
+                             "Cache-Control": "no-store"})
 
 
 @router.get("/api/events")
