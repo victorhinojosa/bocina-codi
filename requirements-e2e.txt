@@ -1,0 +1,4 @@
+-r requirements-dev.txt
+# Pruebas de punta a punta (tests/e2e). Después de instalar: python -m playwright install chromium
+playwright>=1.48
+pytest-playwright>=0.6

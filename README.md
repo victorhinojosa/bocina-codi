@@ -143,6 +143,7 @@ docs/demo.gif        GIF del demo para este README
 tests/               Pruebas (pytest)
 requirements.txt
 requirements-dev.txt Dependencias para las pruebas
+requirements-e2e.txt Playwright, para las pruebas de punta a punta
 Procfile             Comando de arranque
 railway.json         Configuración de despliegue en Railway
 .env.example         Variables de entorno
@@ -174,7 +175,15 @@ pytest
 
 Cubren firma inválida, webhooks duplicados, monto incorrecto, dos pagos de la misma venta, webhook que llega después de recuperar el pago, el respaldo al reconectar y las horas en la zona del negocio. No llaman a pey ni usan las llaves del `.env`.
 
-En GitHub corren solas en cada push a `main` y en cada pull request, con Python 3.12 (el de producción) y 3.13 ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
+De punta a punta, el demo en un navegador de verdad ([`tests/e2e`](tests/e2e)): un servidor Din real con base temporal y un pey falso, Chromium con Playwright y pagos que entran como webhooks firmados. Prueba el escenario de la compu (la bocina lo anuncia en menos de 3 segundos y el celular del dueño imprime el comprobante), el cobro al celular (suena la campana, no la frase) y el link de pago que regresa de pey a `/demo?pagado=1`.
+
+```bash
+pip install -r requirements-e2e.txt
+python -m playwright install chromium
+pytest tests/e2e
+```
+
+En GitHub corren solas en cada push a `main` y en cada pull request, con Python 3.12 (el de producción) y 3.13, y las de punta a punta en un trabajo aparte ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ### Conectar el webhook
 
