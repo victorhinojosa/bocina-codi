@@ -302,7 +302,7 @@
     // En el celular suena la campana (ka-ching), no la frase
     $("box").classList.remove("ring"); void $("box").offsetWidth; $("box").classList.add("ring");
     Bocina.chime();
-    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate([60, 40, 60]);
     // al volver del banco el celular puede tener el audio en pausa: un toque lo destraba
     setTimeout(() => { $("hearAgain").hidden = Bocina.audioReady(); }, 400);
   }
