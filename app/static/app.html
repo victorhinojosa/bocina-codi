@@ -1253,6 +1253,8 @@
   const digits = (el) => el.value.replace(/\D/g, "");
   const errOf = (e) => e.message || "Algo salió mal. Intenta de nuevo.";
   const afterLogin = () => { if (EMBED) parent.postMessage("din:login", location.origin); location.reload(); };
+  // Demo: la sesión del demo llega sola (cookie propia). Sin "Cerrar sesión": no hay nada de qué salir.
+  if (Bocina.DEMO) { $("logoutBtn").hidden = true; $("actLogout").hidden = true; }
 
   function showAuth(view = "login") {
     show("auth", true); show("activating", false);

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
 <link rel="icon" href="/static/icons/favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
@@ -10,99 +10,429 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
 <link rel="stylesheet" href="/static/tokens.css" />
-<title>Din · demo</title>
+<title>Din · demo en vivo</title>
 <style>
   /* Colores y tipografía: tokens.css (marca Din). Fondo oscuro: texto en on-brand / brand-tint. */
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; color: var(--on-brand); font-family: var(--font-sans); background: radial-gradient(1200px 700px at 30% 15%, var(--brand-pressed), var(--ink)); display: flex; flex-direction: column; overflow: hidden; }
-  header { display: flex; align-items: center; gap: 16px; padding: 18px 32px 6px; flex-shrink: 0; }
-  .din { display: inline-flex; align-items: center; gap: 8px; font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -.5px; color: var(--on-brand); flex-shrink: 0; }
+  body { margin: 0; color: var(--on-brand); font-family: var(--font-sans); background: radial-gradient(1200px 700px at 30% 15%, var(--brand-pressed), var(--ink)); }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: -3px; }
+  .din { display: inline-flex; align-items: center; gap: 8px; font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -.5px; color: var(--on-brand); flex-shrink: 0; text-decoration: none; }
   .din img { width: 30px; height: 30px; display: block; }
-  footer { display: flex; justify-content: center; padding: 0 0 12px; flex-shrink: 0; }
-  footer img { height: 14px; display: block; background: var(--surface); padding: 3px 7px; box-sizing: content-box; border-radius: var(--radius-sm); }
-  header h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.5px; }
-  header p { margin: 2px 0 0; color: var(--brand-tint); opacity: .8; font-size: 14px; }
-  header .sp { flex: 1; }
-  .sim { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: var(--on-brand); font: inherit; font-size: 14px; font-weight: 600;
-    padding: 9px 16px; border-radius: var(--radius-full); cursor: pointer; }
-  .sim:hover { background: rgba(255,255,255,.12); }
-  main { flex: 1; min-height: 0; display: flex; gap: 28px; padding: 14px 32px 26px; align-items: stretch; }
+  .muted { color: var(--brand-tint); opacity: .8; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--live); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .pill { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: var(--on-brand); font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: var(--radius-full); white-space: nowrap; }
+  .pill:hover { background: rgba(255,255,255,.12); }
+  .recent { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .recent b { font-weight: 700; color: var(--on-brand); }
+  .recent .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); display: inline-block; margin-right: 6px; animation: blink 2s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface); color: var(--ink); padding: 10px 16px; border-radius: var(--radius-full); font-size: 14px; font-weight: 600; opacity: 0; transition: .2s; pointer-events: none; z-index: 30; }
+  .toast.show { opacity: 1; }
+
+  /* ---------- computadora: bocina con el QR y la App lado a lado ---------- */
+  .desk { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+  .desk header { display: flex; align-items: center; gap: 20px; padding: 16px 32px 4px; flex-shrink: 0; }
+  .desk header h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.5px; }
+  .steps { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .steps span { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--brand-tint); }
+  .steps b { width: 20px; height: 20px; border-radius: 50%; background: var(--live); color: var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .steps .sep { opacity: .4; }
+  .desk header .sp { flex: 1; }
+  .desk .sub { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 6px 32px 0; flex-shrink: 0; flex-wrap: wrap; font-size: 13px; }
+  .desk .push-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desk .push-inline input { width: 160px; padding: 8px 12px; border-radius: var(--radius-full); border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: var(--on-brand); font-size: 14px; }
+  .desk .push-inline input::placeholder { color: var(--brand-tint); opacity: .6; }
+  .desk .push-msg { font-size: 13px; color: var(--brand-tint); }
+  .desk .push-msg.err { color: #FFB4BC; }
+  .desk .push-msg.ok { color: var(--live); font-weight: 700; }
+  .desk main { flex: 1; min-height: 0; display: flex; gap: 28px; padding: 12px 32px 22px; align-items: stretch; }
   .panel { display: flex; flex-direction: column; min-height: 0; }
   .label { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-tint); opacity: .8; margin: 0 0 10px 4px; display: flex; gap: 8px; align-items: center; }
-  .label b { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--on-brand); display: grid; place-items: center; font-size: 12px; letter-spacing: 0; }
   .counter { flex: 1; min-width: 0; }
   .counter .frame { flex: 1; min-height: 0; border-radius: var(--radius-xl); overflow: hidden; background: var(--bg); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
   .phone-col { flex-shrink: 0; align-items: center; }
-  .phone { height: min(844px, calc(100vh - 150px)); aspect-ratio: 390 / 844; flex: none; background: var(--ink); border-radius: 52px; padding: 11px;
+  .phone { height: min(844px, calc(100vh - 170px)); aspect-ratio: 390 / 844; flex: none; background: var(--ink); border-radius: 52px; padding: 11px;
     box-shadow: 0 0 0 2px var(--ink-muted), 0 30px 80px rgba(0,0,0,.5); position: relative; }
   .phone .island { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 96px; height: 28px; background: var(--ink); border-radius: 18px; z-index: 2; }
   iframe { border: 0; width: 100%; height: 100%; display: block; background: var(--bg); }
   .screen { width: 100%; height: 100%; border-radius: 42px; overflow: hidden; position: relative; background: var(--bg); }
-  /* La app se dibuja a tamaño de celular real (390×844) y se escala para que se vea igual en cualquier pantalla */
+  /* la App se dibuja a tamaño de celular real (390×844) y se escala para que se vea igual en cualquier pantalla */
   .screen iframe { position: absolute; top: 0; left: 0; width: 390px; height: 844px; transform-origin: 0 0; }
   .flow { align-self: center; color: var(--brand-tint); opacity: .8; font-size: 13px; text-align: center; max-width: 120px; line-height: 1.4; }
   .flow svg { width: 44px; height: 44px; stroke: var(--live); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto 6px; }
+  .desk footer { display: flex; justify-content: center; padding: 0 0 10px; flex-shrink: 0; }
+  .desk footer img, .mob footer img { height: 14px; display: block; background: var(--surface); padding: 3px 7px; box-sizing: content-box; border-radius: var(--radius-sm); }
+  @media (max-width: 1100px) { .desk header { flex-wrap: wrap; } }
   @media (max-width: 980px) {
-    body { overflow: auto; }
-    main { flex-direction: column; }
+    .desk { overflow: auto; height: auto; min-height: 100%; }
+    .desk main { flex-direction: column; }
     .counter .frame { height: 80vh; flex: none; }
     .phone { height: 80vh; flex: none; }
     .flow { display: none; }
   }
+
+  /* ---------- celular: pagar $0.01 aquí mismo y escucharlo ---------- */
+  .mob { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); }
+  .mob .top { width: 100%; max-width: 440px; display: flex; justify-content: space-between; align-items: center; }
+  .mob .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--brand-tint); }
+  .mob .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
+  .mob .live.on i { background: var(--live); box-shadow: 0 0 0 4px rgba(156,192,255,.18); }
+  .box { position: relative; width: 150px; margin: 10px 0 0; }
+  .box img { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+  .box::after { content: ""; position: absolute; inset: 8% 6%; border-radius: 40%; box-shadow: 0 0 0 0 rgba(156,192,255,.55); pointer-events: none; }
+  .box.ring::after { animation: ring 1.1s ease-out 2; }
+  @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(156,192,255,.6); } 100% { box-shadow: 0 0 0 36px rgba(156,192,255,0); } }
+  .mob h1 { margin: 6px 0 4px; font-size: 30px; font-weight: 800; letter-spacing: -.8px; text-align: center; }
+  .mob .lead { margin: 0 0 16px; text-align: center; font-size: 15px; line-height: 1.45; max-width: 360px; }
+  .card { width: 100%; max-width: 440px; background: var(--surface); color: var(--ink); border-radius: var(--radius-xl); padding: 18px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
+  .card p { margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 1.45; }
+  .card label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px; }
+  .card input { width: 100%; padding: 14px 15px; border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 18px; letter-spacing: .04em; background: var(--surface); color: var(--ink); }
+  .card input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  .btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--radius-full); padding: 14px; font-size: 16px; font-weight: 700; margin-top: 12px; text-decoration: none; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .btn.wa { background: #1fa855; border-color: #1fa855; color: #fff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row2 { display: flex; gap: 8px; } .row2 .btn { flex: 1; }
+  .ferr { color: var(--error); font-size: 14px; margin-top: 10px; line-height: 1.4; }
+  .ferr:empty { display: none; }
+  .wait { text-align: center; }
+  .wait .spin { width: 34px; height: 34px; border: 3px solid var(--brand-tint); border-top-color: var(--brand); border-radius: 50%; margin: 4px auto 12px; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .wait .count { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); margin-top: 8px; font-size: 14px; }
+  .done { text-align: center; }
+  .done .ok { width: 56px; height: 56px; border-radius: 50%; background: var(--success); color: #fff; display: grid; place-items: center; margin: 2px auto 10px; }
+  .done .ok svg { width: 30px; height: 30px; stroke-width: 3; }
+  .done .amt { font-size: 40px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  .done .who { color: var(--ink-muted); font-size: 14px; margin-top: 2px; }
+  .mob .links { width: 100%; max-width: 440px; display: flex; justify-content: space-between; gap: 12px; margin: 4px 0 14px; font-size: 14px; }
+  .mob .recent { width: 100%; max-width: 440px; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 14px; }
+  .mob .pc { font-size: 13px; text-align: center; max-width: 360px; margin-bottom: 14px; line-height: 1.45; }
+  .mob footer { margin-top: auto; padding-top: 8px; }
+  .unavailable { text-align: center; margin-top: 40px; font-size: 16px; }
 </style>
 </head>
 <body>
+
+<!-- ================= COMPUTADORA ================= -->
+<div class="desk" id="desk" hidden>
   <header>
-    <span class="din"><img src="/static/logo-din-white.svg" alt="" />Din</span>
+    <a class="din" href="/"><img src="/static/logo-din-white.svg" alt="" />Din</a>
     <div>
-      <h1>Bocina CoDi</h1>
-      <p>Escanea el QR de la bocina con la app de tu banco (CoDi) y paga cualquier monto: la bocina lo anuncia y el dueño lo ve en su celular.</p>
+      <h1>Paga $0.01 y escúchalo</h1>
+      <div class="steps"><span><b>1</b>Escanea el QR con la app de tu banco (CoDi)</span><span class="sep">·</span><span><b>2</b>Paga $0.01</span><span class="sep">·</span><span><b>3</b>La bocina te lo dice</span></div>
     </div>
     <span class="sp"></span>
-    <button class="sim" id="sim" hidden>Simular un pago</button>
+    <button class="pill" id="lastDesk">Escuchar el último pago real</button>
+    <button class="pill" id="sim" hidden>Simular un pago</button>
   </header>
+  <div class="sub">
+    <div class="push-inline" id="pushDesk">
+      <span class="muted">¿Sin CoDi a la mano?</span>
+      <button class="linkish" id="pushDeskOpen">Recibe el cobro en tu celular</button>
+    </div>
+    <div class="recent muted" id="recentDesk"></div>
+  </div>
   <main>
     <section class="panel counter">
-      <div class="label"><b>1</b>En el mostrador</div>
-      <div class="frame"><iframe id="spkFrame" src="/bocina?embed=1" title="Bocina en el mostrador" allow="autoplay"></iframe></div>
+      <div class="label">En el mostrador</div>
+      <div class="frame"><iframe id="spkFrame" title="Bocina en el mostrador" allow="autoplay"></iframe></div>
     </section>
     <div class="flow" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       Mismo pago, verificado por pey
     </div>
     <section class="panel phone-col">
-      <div class="label"><b>2</b>En el celular del dueño</div>
-      <div class="phone"><div class="island"></div><div class="screen" id="screen"><iframe id="appFrame" src="/app?embed=1" title="App del dueño" allow="microphone; clipboard-write"></iframe></div></div>
+      <div class="label">En el celular del dueño</div>
+      <div class="phone"><div class="island"></div><div class="screen" id="screen"><iframe id="appFrame" title="App del dueño" allow="microphone; clipboard-write"></iframe></div></div>
     </section>
   </main>
   <footer><img src="/static/pey-codi.svg" alt="pey × CoDi" /></footer>
+</div>
+
+<!-- ================= CELULAR ================= -->
+<div class="mob" id="mob" hidden>
+  <div class="top">
+    <a class="din" href="/" style="font-size:24px"><img src="/static/logo-din-white.svg" alt="" style="width:24px;height:24px" />Din</a>
+    <span class="live" id="live"><i></i><span>Conectando…</span></span>
+  </div>
+  <div class="box" id="box"><img src="/static/landing/din-box-480.webp" alt="La bocina Din del mostrador" width="480" height="469" /></div>
+  <h1>Paga $0.01 y escúchalo</h1>
+  <p class="lead muted" id="lead">Así le avisa Din a una tienda cuando un cliente le paga. El pago es real, por CoDi.</p>
+
+  <div id="flow" style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <!-- elegir cómo pagar -->
+    <section class="card" id="choose">
+      <h2>Recibe el cobro en tu banco</h2>
+      <p>Te llega una solicitud de CoDi en la app de tu banco. Acéptala y paga $0.01.</p>
+      <label for="phone">Tu celular</label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="55 1234 5678" maxlength="14" />
+      <div class="ferr" id="pushErr"></div>
+      <button class="btn primary" id="sendPush">Recibir cobro de $0.01</button>
+      <div style="height:1px;background:var(--line);margin:18px 0 14px"></div>
+      <h2>¿Sin CoDi a la mano?</h2>
+      <p>Un link de pago de pey por $0.01. Ábrelo aquí o mándalo por WhatsApp.</p>
+      <div class="ferr" id="linkErr"></div>
+      <button class="btn" id="makeLink">Generar link de pago</button>
+      <div id="linkActs" hidden>
+        <a class="btn primary" id="openLink" href="#">Abrir y pagar</a>
+        <button class="btn wa" id="shareLink">Compartir por WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- esperando el pago -->
+    <section class="card wait" id="waiting" hidden>
+      <div class="spin"></div>
+      <h2 id="waitTitle">Esperando tu pago…</h2>
+      <p id="waitText"></p>
+      <div class="count" id="waitCount"></div>
+      <button class="btn" id="cancelWait">Cancelar</button>
+    </section>
+
+    <!-- pago recibido -->
+    <section class="card done" id="done" hidden>
+      <div class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div class="muted" style="color:var(--ink-muted);font-weight:700">Recibiste</div>
+      <div class="amt" id="doneAmt"></div>
+      <div class="who" id="doneWho"></div>
+      <button class="btn primary" id="hearAgain" hidden>Toca para escuchar</button>
+      <div class="row2">
+        <button class="btn" id="payAgain">Pagar otra vez</button>
+        <a class="btn primary" href="/app?demo=1">Ver la app</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="links">
+    <button class="linkish" id="lastMob">Escuchar el último pago real</button>
+    <a class="linkish" href="/app?demo=1">Ver la app del dueño</a>
+  </div>
+  <div class="recent muted" id="recentMob"></div>
+  <p class="pc muted" id="pcHint"></p>
+  <footer><img src="/static/pey-codi.svg" alt="pey × CoDi" /></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/common.js"></script>
 <script>
-  const fit = () => { const w = document.getElementById("screen").clientWidth; document.getElementById("appFrame").style.transform = `scale(${w / 390})`; };
-  addEventListener("resize", fit); fit(); new ResizeObserver(fit).observe(document.getElementById("screen"));
+(() => {
+  const { $, money, hhmm, esc, api, toast, Voice } = Bocina;
+  const MOBILE = matchMedia("(max-width: 760px)").matches;
+  const AMOUNT = 0.01;
+  const WAIT_KEY = "din.demo.wait", SEEN_KEY = "din.demo.seen";
+  let me = null, waiting = null, waitTimer = null, pollTimer = null;
 
-  // Cuando alguien entra en la App de la derecha, la bocina de la izquierda (misma sesión) carga su QR
-  addEventListener("message", (e) => {
-    if (e.origin === location.origin && e.data === "din:login") document.getElementById("spkFrame").src = "/bocina?embed=1";
-  });
+  const store = {
+    get: (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) ?? d; } catch { return d; } },
+    set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const seen = new Set(store.get(SEEN_KEY, []));
+  const markSeen = (tx) => { seen.add(tx); store.set(SEEN_KEY, [...seen].slice(-50)); };
+  const now = () => Math.floor(Date.now() / 1000);
+  const ago = (ts) => { const s = Math.max(0, now() - ts); return s < 60 ? "hace un momento" : s < 3600 ? `hace ${Math.floor(s / 60)} min` : s < 86400 ? `hace ${Math.floor(s / 3600)} h` : `hace ${Math.floor(s / 86400)} d`; };
+  const bizName = () => me?.merchant?.businessName || "la tienda";
 
-  // Botón de simulación solo si el servidor la permite y hay sesión (útil para probar sin CoDi)
-  (async () => {
+  // ---------- pagos reales recientes de la demo (monto y banco; nada más de quien pagó) ----------
+  let recent = [];
+  async function loadRecent() {
+    try { recent = (await api("/api/payments?limit=12&days=7")).payments.filter((p) => !p.simulated).slice(0, 3); } catch { recent = []; }
+    renderRecent();
+  }
+  function renderRecent() {
+    const html = recent.length
+      ? `<span><span class="dot"></span>Pagos reales en esta demo</span>` + recent.map((p) => `<span><b>${money(p.amount)}</b> · ${esc(p.payerBank || "CoDi")} · ${ago(p.paidAt)}</span>`).join("")
+      : `<span><span class="dot"></span>Sé el primero en pagar hoy</span>`;
+    $(MOBILE ? "recentMob" : "recentDesk").innerHTML = html;
+  }
+  setInterval(renderRecent, 30000);
+
+  // ---------- esperar MI pago (cobro al celular o link) ----------
+  function setWaiting(w) {
+    waiting = w; store.set(WAIT_KEY, w);
+    clearInterval(waitTimer); clearInterval(pollTimer);
+    if (!w) { if (MOBILE) showMob("choose"); return; }
+    if (MOBILE) {
+      showMob("waiting");
+      $("waitTitle").textContent = "Esperando tu pago…";
+      $("waitText").textContent = w.kind === "push"
+        ? `Abre la app de tu banco y acepta el cobro de ${money(AMOUNT)} de ${bizName()}. Luego vuelve aquí.`
+        : "Paga en la página de pey. Al terminar, pey te regresa aquí y Din te avisa.";
+    }
+    const tick = () => {
+      const left = w.expiresAt - now();
+      if (left <= 0) { expire(); return; }
+      const t = `Vence en ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+      if (MOBILE) $("waitCount").textContent = t; else deskMsg(`Esperando tu pago · ${t}. Acepta el cobro en la app de tu banco.`);
+    };
+    tick(); waitTimer = setInterval(tick, 1000);
+    pollTimer = setInterval(() => { if (!document.hidden) checkMine(); }, 3000);
+    checkMine();
+  }
+  function expire() {
+    const w = waiting; setWaiting(null);
+    if (MOBILE) { $("pushErr").textContent = w?.kind === "push" ? "El cobro venció sin pagarse. Puedes pedir otro." : ""; }
+    else deskMsg("El cobro venció sin pagarse. Puedes pedir otro.", "err");
+  }
+  // Si la página estuvo en segundo plano (pagando en la app del banco), el aviso en vivo pudo perderse:
+  // se le pregunta al servidor por los pagos recientes.
+  async function checkMine() {
+    if (!waiting) return;
     try {
-      const st = await (await fetch("/api/status")).json();
-      if (!st.allowSimulation) return;
-      const r = await fetch("/api/fixed-qr");
-      if (!r.ok) return;
-      const fx = (await r.json()).fixed;
-      if (!fx) return;
-      const b = document.getElementById("sim");
-      b.hidden = false;
-      b.onclick = async () => {
-        b.disabled = true;
-        try { await fetch(`/api/dev/simulate/${fx.id}`, { method: "POST" }); } finally { setTimeout(() => (b.disabled = false), 1500); }
-      };
+      const d = await api("/api/payments?limit=10&days=1");
+      const p = d.payments.find((x) => x.codiQrId === waiting.id && !seen.has(x.transactionId));
+      if (p) paid(p);
     } catch {}
-  })();
+  }
+  function onLivePayment(p) {
+    loadRecent();
+    if (waiting && p.chargeId === waiting.id && !seen.has(p.transactionId)) paid(p);
+  }
+  function paid(p) {
+    markSeen(p.transactionId);
+    setWaiting(null);
+    if (!MOBILE) { deskMsg(`¡Listo! Recibimos tus ${money(p.amount)}. La bocina lo acaba de anunciar.`, "ok"); return; }
+    $("doneAmt").textContent = money(p.amount);
+    $("doneWho").textContent = [p.amountWords, p.payerBank, hhmm(p.paidAt || p.datePaid || now())].filter(Boolean).join(" · ");
+    showMob("done");
+    // En el celular suena la campana (ka-ching), no la frase
+    $("box").classList.remove("ring"); void $("box").offsetWidth; $("box").classList.add("ring");
+    Bocina.chime();
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    // al volver del banco el celular puede tener el audio en pausa: un toque lo destraba
+    setTimeout(() => { $("hearAgain").hidden = Bocina.audioReady(); }, 400);
+  }
+  $("hearAgain").onclick = () => { Bocina.unlockAudio(); Bocina.chime(); $("hearAgain").hidden = true; };
+
+  // ---------- cobro al celular ----------
+  const PUSH_ERRORS = {
+    bad_phone: "pey no aceptó ese número. Revisa que tenga CoDi activo en tu banco, o usa el link de pago.",
+    codi_disabled: "Ahora no se pueden mandar cobros al celular. Usa el link de pago.",
+  };
+  async function sendPush(phone, errEl, btn) {
+    errEl.textContent = ""; btn.disabled = true;
+    try {
+      const x = await api("/api/push", { method: "POST", body: JSON.stringify({ amount: AMOUNT, phone, concept: "Demo de Din" }) });
+      setWaiting({ id: x.id, kind: "push", expiresAt: x.expiresAt });
+    } catch (e) {
+      const msg = PUSH_ERRORS[e.code] || e.message || "No se pudo mandar el cobro.";
+      errEl.textContent = msg; errEl.classList?.add("err");
+    } finally { btn.disabled = false; }
+  }
+  const digits = (s) => s.replace(/\D/g, "").slice(-10);
+  $("sendPush").onclick = () => {
+    const phone = digits($("phone").value);
+    if (phone.length !== 10) { $("pushErr").textContent = "Escribe tu celular a 10 dígitos."; $("phone").focus(); return; }
+    sendPush(phone, $("pushErr"), $("sendPush"));
+  };
+  $("phone").addEventListener("input", () => { $("pushErr").textContent = ""; });
+  $("phone").addEventListener("keydown", (e) => { if (e.key === "Enter") $("sendPush").click(); });
+
+  // ---------- link de pago ----------
+  let link = null;
+  $("makeLink").onclick = async () => {
+    $("linkErr").textContent = ""; $("makeLink").disabled = true; $("makeLink").textContent = "Generando…";
+    try {
+      link = await api("/api/links", { method: "POST", body: JSON.stringify({ amount: AMOUNT, concept: "Demo de Din", returnTo: "demo" }) });
+      $("openLink").href = link.url;
+      $("makeLink").hidden = true; $("linkActs").hidden = false;
+    } catch (e) { $("linkErr").textContent = e.message || "No se pudo generar el link."; }
+    finally { $("makeLink").disabled = false; $("makeLink").textContent = "Generar link de pago"; }
+  };
+  // Antes de ir a pey se guarda qué estamos esperando: al volver (/demo?pagado=1) la página lo retoma
+  const watchLink = () => { if (link) store.set(WAIT_KEY, { id: link.id, kind: "link", expiresAt: now() + 1800 }); };
+  $("openLink").addEventListener("click", watchLink);
+  $("shareLink").onclick = async () => {
+    if (!link) return;
+    const text = `Paga ${money(AMOUNT)} a ${bizName()} y escucha cómo suena Din: ${link.url}`;
+    watchLink(); setWaiting(store.get(WAIT_KEY));
+    try { if (navigator.share) { await navigator.share({ title: "Din", text }); return; } } catch { return; }
+    location.href = "https://wa.me/?text=" + encodeURIComponent(text);
+  };
+
+  $("cancelWait").onclick = () => setWaiting(null);
+  $("payAgain").onclick = () => { link = null; $("makeLink").hidden = false; $("linkActs").hidden = true; setWaiting(null); };
+
+  function showMob(which) { ["choose", "waiting", "done"].forEach((id) => ($(id).hidden = id !== which)); }
+
+  // ---------- escuchar el último pago real ----------
+  $("lastDesk").onclick = () => $("spkFrame").contentWindow?.postMessage("din:last", location.origin);
+  $("lastMob").onclick = async () => {
+    Bocina.unlockAudio();
+    try {
+      const d = await api("/api/last-payment");
+      const p = d.payment;
+      toast(p ? `Último pago: ${money(p.amount)} · ${p.payerBank || "CoDi"} · ${ago(p.paidAt)}` : "Todavía no hay pagos", 5000);
+      Voice.enqueue({ text: d.speech, parts: d.speechParts, chime: true, gap: 300 });
+    } catch (e) { toast(e.message); }
+  };
+
+  // ---------- computadora: cobro al celular en línea ----------
+  function deskMsg(text, kind = "") {
+    let m = $("pushDeskMsg");
+    if (!m) { m = document.createElement("span"); m.id = "pushDeskMsg"; $("pushDesk").appendChild(m); }
+    m.className = "push-msg " + kind; m.textContent = text;
+  }
+  $("pushDeskOpen").onclick = () => {
+    $("pushDesk").innerHTML = `<span class="muted">Tu celular:</span><input id="phoneDesk" type="tel" inputmode="numeric" placeholder="55 1234 5678" maxlength="14" />
+      <button class="pill" id="sendDesk">Recibir cobro de ${money(AMOUNT)}</button>`;
+    $("phoneDesk").focus();
+    const go = () => {
+      const phone = digits($("phoneDesk").value);
+      if (phone.length !== 10) { deskMsg("Escribe tu celular a 10 dígitos.", "err"); return; }
+      deskMsg("");
+      sendPush(phone, { set textContent(t) { if (t) deskMsg(t, "err"); } }, $("sendDesk"));
+    };
+    $("sendDesk").onclick = go;
+    $("phoneDesk").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  };
+
+  // ---------- simulación (solo si el servidor la permite) ----------
+  async function setupSim() {
+    if (!Bocina.status.allowSimulation || MOBILE) return;
+    try {
+      const fx = (await api("/api/fixed-qr")).fixed; if (!fx) return;
+      const b = $("sim"); b.hidden = false;
+      b.onclick = async () => { b.disabled = true; try { await api(`/api/dev/simulate/${fx.id}`, { method: "POST" }); } finally { setTimeout(() => (b.disabled = false), 1500); } };
+    } catch {}
+  }
+
+  // ---------- arranque ----------
+  function fit() { const w = $("screen").clientWidth; $("appFrame").style.transform = `scale(${w / 390})`; }
+  async function boot() {
+    $(MOBILE ? "mob" : "desk").hidden = false;
+    if (!MOBILE) {
+      $("spkFrame").src = "/bocina?embed=1&demo=1";
+      $("appFrame").src = "/app?embed=1&demo=1";
+      addEventListener("resize", fit); fit(); new ResizeObserver(fit).observe($("screen"));
+    } else {
+      $("pcHint").innerHTML = `¿Estás en una compu? Abre <b>${esc(location.host)}/demo</b> ahí y escanea el QR de la bocina con tu banco.`;
+    }
+    await Bocina.loadStatus();
+    try { me = await api("/api/me", { quiet: true }); }
+    catch (e) {
+      if (MOBILE) $("flow").innerHTML = `<p class="unavailable">La demo no está disponible en este momento.</p>`;
+      return;
+    }
+    if (MOBILE) $("lead").textContent = `Así le avisa Din a ${bizName()} cuando un cliente le paga. El pago es real, por CoDi.`;
+    loadRecent(); setupSim();
+    Bocina.connect({
+      hello: () => { loadRecent(); checkMine(); },
+      payment: onLivePayment,
+      history: (p) => { loadRecent(); if (waiting && p.chargeId === waiting.id && !seen.has(p.transactionId)) paid(p); },
+    });
+    // ¿veníamos de pagar? (link de pey que regresa a /demo?pagado=1, o la página se recargó)
+    const pend = store.get(WAIT_KEY);
+    if (new URLSearchParams(location.search).has("pagado")) history.replaceState(null, "", "/demo");
+    if (pend && pend.expiresAt > now()) setWaiting(pend); else store.set(WAIT_KEY, null);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkMine(); loadRecent(); } });
+  boot();
+})();
 </script>
 </body>
 </html>

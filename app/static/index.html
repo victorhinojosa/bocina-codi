@@ -92,6 +92,16 @@
   .vol .bars b { width: 6px; background: var(--ink-muted); border-radius: 2px; }
   .vol .bars b.f { background: var(--live); }
 
+  /* demo: un solo toque para empezar (los navegadores no dejan sonar nada antes de tocar la página) */
+  .start { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(244,246,250,.82); backdrop-filter: blur(3px); border: 0; padding: 24px; }
+  .start[hidden] { display: none; }
+  .start .in { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .start .go { width: 132px; height: 132px; border-radius: 50%; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; box-shadow: 0 0 0 10px var(--brand-tint); animation: startPulse 1.8s infinite; }
+  .start .go svg { width: 54px; height: 54px; }
+  .start b { font-size: 26px; font-weight: 800; letter-spacing: -.4px; color: var(--ink); }
+  .start span { color: var(--ink-muted); font-size: 15px; }
+  @keyframes startPulse { 50% { box-shadow: 0 0 0 18px var(--brand-tint); } }
+  .demo .sound-hint { display: none !important; }
   .setup input { padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 16px; font-family: inherit; width: 320px; max-width: 100%; background: var(--surface); }
   .setup input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
   .primary { border: 0; background: var(--brand); color: var(--on-brand); border-radius: var(--radius-full); padding: 13px 24px; font-size: 16px; font-weight: 700; margin-top: 12px; }
@@ -121,8 +131,13 @@
 <script>
   // Dentro de /demo no hace falta el enlace a la app: está al lado
   if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");
+  if (new URLSearchParams(location.search).get("demo") === "1") document.documentElement.classList.add("demo");
 </script>
 <div class="sound-hint" id="soundHint"><svg class="i" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/></svg> Toca la pantalla una vez para activar el sonido</div>
+<button class="start" id="startBtn" hidden aria-label="Toca para empezar">
+  <span class="in"><span class="go"><svg class="i" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></span>
+  <b>Toca para empezar</b><span>Así la bocina puede decirte cada pago</span></span>
+</button>
 <div class="screen" id="screen">
   <div id="setup" style="display:none"></div>
   <div class="device" id="device">
@@ -292,9 +307,9 @@ import { createDinStage } from "/static/din-stage.js";
   async function showPairing() {
     $("device").classList.remove("on"); $("setup").style.display = "";
     $("toApp").style.visibility = "hidden";
-    if (EMBED) {   // en /demo la App de al lado es la que entra
+    if (EMBED) {   // en /demo la sesión del demo llega sola; si no hay, la demo no está configurada
       $("setup").innerHTML = `<div class="setup">${SETUP_ICON}<div class="biz" style="margin-top:6px">Bocina del mostrador</div>
-        <div class="sub" style="max-width:380px;margin:8px auto 0">Entra a la cuenta demo en el celular de la derecha y aquí aparece el QR de la tienda.</div></div>`;
+        <div class="sub" style="max-width:380px;margin:8px auto 0">${Bocina.DEMO ? "La demo no está disponible en este momento." : "Entra a la cuenta demo en el celular de la derecha y aquí aparece el QR de la tienda."}</div></div>`;
       return;
     }
     let pair;
@@ -377,6 +392,17 @@ import { createDinStage } from "/static/din-stage.js";
     else if (e.key === "ArrowDown" || e.key === "-") { e.preventDefault(); Speaker.press("vol-"); }
     else if (e.key.toLowerCase() === "u") { Speaker.press("last"); }
   });
+
+  // ---------- demo: un toque para empezar y "escuchar el último pago" desde la página de afuera ----------
+  if (Bocina.DEMO) {
+    const start = $("startBtn");
+    if (!Bocina.soundUnlocked) start.hidden = false;
+    start.onclick = () => { Bocina.unlockAudio(); start.hidden = true; Bocina.chime(); parent.postMessage("din:started", location.origin); };
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin) return;
+      if (e.data === "din:last") { start.hidden = true; lastPayment(); }
+    });
+  }
 
   // ---------- arranque ----------
   Bocina.onSoundChange((ok) => $("soundHint").classList.toggle("show", !ok));

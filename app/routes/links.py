@@ -7,6 +7,7 @@ CLABE propia nunca le cobramos en nuestra cuenta.
 
 import html
 import logging
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
@@ -41,6 +42,7 @@ class LinkIn(BaseModel):
     amount: float = Field(gt=0, le=1_000_000)
     concept: str = Field(default="", max_length=100)
     saleId: str | None = Field(default=None, max_length=64)
+    returnTo: Literal["demo"] | None = None  # el demo pide que pey regrese al cliente a /demo para escucharlo
 
 
 @router.post("/api/links")
@@ -55,7 +57,9 @@ async def create_link(body: LinkIn, request: Request, v: Viewer = Depends(auth.o
     amount = round(body.amount, 2)
     concept, _ = _clean_concept(v, body.concept)
     ref = body.saleId or f"din-{auth.new_id()}"
-    data = await pey.create_payment_link(amount, f"{base}/pago/listo", f"{base}/pago/cancelado", ref,
+    success, back = (f"{base}/demo?pagado=1", f"{base}/demo") if body.returnTo == "demo" and v.is_demo \
+        else (f"{base}/pago/listo", f"{base}/pago/cancelado")
+    data = await pey.create_payment_link(amount, success, back, ref,
                                          {"source": "din", "merchant": v.merchant_id, "concept": concept[:100]})
     with connect() as conn:
         conn.execute(

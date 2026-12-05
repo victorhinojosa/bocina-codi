@@ -23,15 +23,23 @@ async def home(request: Request) -> FileResponse:
     return FileResponse(config.STATIC_DIR / "landing.html", headers=NO_CACHE)
 
 
+def _page(name: str, request: Request) -> FileResponse:
+    """Página estática. Con ?demo=1 (o en /demo) además da la sesión del demo en su propia cookie."""
+    response = FileResponse(config.STATIC_DIR / name, headers=NO_CACHE)
+    if name == "demo.html" or auth.wants_demo(request):
+        auth.ensure_demo_session(request, response)
+    return response
+
+
 @router.get("/bocina")
-async def mostrador() -> FileResponse:
+async def mostrador(request: Request) -> FileResponse:
     """La bocina (Din Box): solo el QR y el botón de voz."""
-    return FileResponse(config.STATIC_DIR / "index.html", headers=NO_CACHE)
+    return _page("index.html", request)
 
 
 @router.get("/api/demo-qr.svg", include_in_schema=False)
 async def demo_qr() -> Response:
-    """QR fijo real de la cuenta demo, para pagar $1 desde la landing. 404 si no hay demo configurada."""
+    """QR fijo real de la cuenta demo, para pagar $0.01 desde la landing. 404 si no hay demo configurada."""
     if not config.FIXED_QR_STRING:
         raise HTTPException(404, "Sin QR demo")
     buf = io.BytesIO()
@@ -41,15 +49,16 @@ async def demo_qr() -> Response:
 
 @router.get("/app")
 @router.get("/caja", include_in_schema=False)
-async def owner_app() -> FileResponse:
+async def owner_app(request: Request) -> FileResponse:
     """La App del dueño (pensada para celular): pagos del día, cobro con monto, asistente y ajustes."""
-    return FileResponse(config.STATIC_DIR / "app.html", headers=NO_CACHE)
+    return _page("app.html", request)
 
 
 @router.get("/demo")
-async def demo_page() -> FileResponse:
-    """Demo para presentar: la bocina y la app del dueño lado a lado, reaccionando al mismo pago."""
-    return FileResponse(config.STATIC_DIR / "demo.html", headers=NO_CACHE)
+async def demo_page(request: Request) -> FileResponse:
+    """Demo sin iniciar sesión. En computadora: la bocina con el QR y la App del dueño lado a lado. En el celular:
+    pagar $0.01 con un cobro a tu celular o un link de pago, y escucharlo. Usa la cuenta demo en su propia cookie."""
+    return _page("demo.html", request)
 
 
 @router.get("/api/qr.svg", include_in_schema=False)

@@ -4,6 +4,8 @@
 - 5 PIN equivocados bloquean ese celular 15 minutos (y 20 por IP), así adivinar 1,000,000 no es práctico.
 - Una pantalla puede verse con sesión de persona (la App, o la bocina en la misma compu) o con
   token de bocina vinculada (la bocina del mostrador, sin usuario).
+- El demo (/demo) usa su propia cookie (din_demo), con la sesión de la cuenta demo. Solo se usa cuando la
+  página lo pide (header X-Din-Demo o ?demo=1), así entrar al demo nunca toca la sesión de tu propio negocio.
 """
 
 import hashlib
@@ -21,6 +23,8 @@ from app.db import connect
 SESSION_COOKIE = "din_session"
 DEVICE_COOKIE = "din_device"
 PAIR_COOKIE = "din_pair"
+DEMO_COOKIE = "din_demo"
+DEMO_SESSION_DAYS = 7
 
 MAX_PHONE_FAILS = 5
 MAX_IP_FAILS = 20
@@ -126,11 +130,38 @@ def start_session(response: Response, request: Request, user_id: str) -> str:
 
 
 def end_session(response: Response, request: Request) -> None:
-    token = request.cookies.get(SESSION_COOKIE)
+    name = DEMO_COOKIE if wants_demo(request) else SESSION_COOKIE   # salir del demo no te saca de tu cuenta
+    token = request.cookies.get(name)
     if token:
         with connect() as conn:
             conn.execute("DELETE FROM sessions WHERE token_hash=?", (token_hash(token),))
-    response.delete_cookie(SESSION_COOKIE, path="/")
+    response.delete_cookie(name, path="/")
+
+
+# --- demo ---------------------------------------------------------------------
+def wants_demo(request: Request) -> bool:
+    """La página del demo marca sus llamadas: header X-Din-Demo (fetch) o ?demo=1 (páginas y EventSource)."""
+    return request.headers.get("x-din-demo") == "1" or request.query_params.get("demo") == "1"
+
+
+def ensure_demo_session(request: Request, response: Response) -> bool:
+    """Da la sesión de la cuenta demo en su propia cookie (si no la tiene ya). False si no hay demo."""
+    with connect() as conn:
+        token = request.cookies.get(DEMO_COOKIE)
+        if token and _from_session(conn, token, demo_only=True):
+            return True
+        user = conn.execute(
+            "SELECT u.id FROM users u JOIN memberships ms ON ms.user_id = u.id JOIN merchants m ON m.id = ms.merchant_id"
+            " WHERE m.is_demo = 1 AND ms.role = 'owner' LIMIT 1").fetchone()
+        if not user:
+            return False
+        token, now = new_token(), timeutil.now_ts()
+        max_age = DEMO_SESSION_DAYS * 86400
+        conn.execute("INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                     (token_hash(token), user["id"], now, now + max_age))
+        conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
+    set_cookie(response, request, DEMO_COOKIE, token, max_age)
+    return True
 
 
 # --- quién está viendo --------------------------------------------------------
@@ -163,7 +194,7 @@ def _first_store(conn: sqlite3.Connection, merchant_id: str):
     return conn.execute("SELECT * FROM stores WHERE merchant_id=? ORDER BY created_at LIMIT 1", (merchant_id,)).fetchone()
 
 
-def _from_session(conn: sqlite3.Connection, token: str) -> Viewer | None:
+def _from_session(conn: sqlite3.Connection, token: str, demo_only: bool = False) -> Viewer | None:
     h = token_hash(token)
     row = conn.execute(
         "SELECT u.*, m.merchant_id, m.role FROM sessions s JOIN users u ON u.id = s.user_id"
@@ -174,7 +205,7 @@ def _from_session(conn: sqlite3.Connection, token: str) -> Viewer | None:
         return None
     merchant = conn.execute("SELECT * FROM merchants WHERE id=?", (row["merchant_id"],)).fetchone()
     store = _first_store(conn, row["merchant_id"])
-    if not merchant or not store:
+    if not merchant or not store or (demo_only and not merchant["is_demo"]):
         return None
     return Viewer(merchant=merchant, store=store, user=row, role=row["role"], session_hash=h)
 
@@ -191,6 +222,9 @@ def _from_device(conn: sqlite3.Connection, token: str) -> Viewer | None:
 
 def current_viewer(request: Request) -> Viewer | None:
     with connect() as conn:
+        if wants_demo(request):   # en el demo solo cuenta la cookie del demo, nunca la de tu negocio
+            token = request.cookies.get(DEMO_COOKIE)
+            return _from_session(conn, token, demo_only=True) if token else None
         token = request.cookies.get(SESSION_COOKIE)
         if token and (v := _from_session(conn, token)):
             return v

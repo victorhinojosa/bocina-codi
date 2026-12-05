@@ -17,10 +17,15 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // Demo (/demo, o una página con ?demo=1): cada llamada se marca y el servidor usa la cookie del demo,
+  // nunca la de tu negocio.
+  const DEMO = location.pathname === "/demo" || new URLSearchParams(location.search).get("demo") === "1";
+  const demoHeaders = DEMO ? { "X-Din-Demo": "1" } : {};
+
   // La sesión vive en una cookie httpOnly (la página nunca ve el token). Si el servidor responde 401,
   // la sesión venció o la bocina se desvinculó: la página escucha "din:auth" y muestra cómo entrar.
   async function api(url, opts = {}) {
-    const headers = { "Content-Type": "application/json" };
+    const headers = { "Content-Type": "application/json", ...demoHeaders };
     const r = await fetch(url, { credentials: "same-origin", ...opts, headers: { ...headers, ...(opts.headers || {}) } });
     const d = await r.json().catch(() => ({}));
     if (r.status === 401 && !opts.quiet) window.dispatchEvent(new CustomEvent("din:auth"));
@@ -73,6 +78,7 @@
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       const ctx = audioCtx, vol = volume();
+      if (ctx.state !== "running") ctx.resume().catch(() => {});   // al volver de otra app (p. ej. el banco)
       if (vol === 0) return;
       const out = ctx.createGain(); out.gain.value = 0.9 * vol; out.connect(ctx.destination);
       const t0 = ctx.currentTime + 0.01;
@@ -111,7 +117,7 @@
   }
 
   async function elevenSay(text) {
-    const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json", ...demoHeaders }, body: JSON.stringify({ text }) });
     if (!r.ok) throw new Error((await r.text()).slice(0, 200));
     const url = URL.createObjectURL(await r.blob());
     try {
@@ -257,7 +263,7 @@
     const beat = () => { lastBeat = Date.now(); };
     function open() {
       if (es) es.close();
-      es = new EventSource("/api/events");
+      es = new EventSource(DEMO ? "/api/events?demo=1" : "/api/events");
       es.addEventListener("hello", () => { beat(); setLive(true, "En vivo"); handlers.hello?.(); });
       es.addEventListener("ping", () => { beat(); if (!isOn) setLive(true, "En vivo"); });
       for (const type of ["payment", "history", "fixed", "pending", "account"]) {   // history = pago recuperado o tardío, sin voz; account = cambió el alta en CoDi
@@ -312,11 +318,13 @@
   }
 
   window.Bocina = {
-    drawDinLogo,
+    drawDinLogo, DEMO,
     $, money, hhmm, esc, sleep, api, toast, prefs, setPref,
     loadStatus, get status() { return status; },
     unlockAudio, chime, Voice, Clips, connect, dictate, askAssistant, volume, setVolume,
     get soundUnlocked() { return unlocked; },
+    // ¿Puede sonar ya? (al volver de otra app el celular puede tener el audio en pausa hasta otro toque)
+    audioReady() { return !!audioCtx && audioCtx.state === "running"; },
     onSoundChange(fn) { soundListeners.add(fn); fn(unlocked); },
   };
 })();
