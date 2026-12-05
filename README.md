@@ -23,7 +23,7 @@ Esto no es una simulación: está en producción y cobra con CoDi de verdad a tr
 
 En el celular, el mismo `/demo` es más simple: escribe tu número para recibir un cobro de $0.01 en la app de tu banco, o genera un link de pago (ábrelo o compártelo por WhatsApp). Al pagar suena la campana de Din.
 
-El pago es real y llega a la cuenta del proyecto. También puedes abrir por separado la [bocina 3D](https://web-production-e9e63f91.up.railway.app/bocina) o la [app del dueño](https://web-production-e9e63f91.up.railway.app/app).
+El pago es real y llega a la cuenta del proyecto. También puedes abrir por separado la [app del dueño](https://web-production-e9e63f91.up.railway.app/app).
 
 ---
 
