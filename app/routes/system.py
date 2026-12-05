@@ -1,10 +1,25 @@
 """Estado del servidor (público: no dice nada de ningún negocio, salvo las credenciales de la demo)."""
 
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 
-from app import config, db, latency, timeutil, voice
+from app import config, db, health, latency, timeutil, voice
 
 router = APIRouter()
+
+
+@router.get("/healthz", include_in_schema=False)
+async def healthz() -> JSONResponse:
+    """Para el healthcheck de Railway y monitores externos: el proceso responde y la base abre.
+    No depende de pey: si pey se cae, Din sigue arriba (el respaldo trae los pagos cuando vuelva)."""
+    ok = health.database_ok()
+    return JSONResponse({"ok": ok}, status_code=200 if ok else 503, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/api/estado")
+async def estado() -> JSONResponse:
+    """Lo que muestra /estado: base, pey, avisos, respaldo, copias y latencia. Nada de ningún negocio."""
+    return JSONResponse(await health.estado(), headers={"Cache-Control": "no-store"})
 
 
 @router.get("/api/time")

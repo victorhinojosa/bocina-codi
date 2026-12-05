@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+<link rel="icon" href="/static/icons/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+<link rel="stylesheet" href="/static/tokens.css" />
+<title>Din · estado del servicio</title>
+<meta name="description" content="Si Din está funcionando: servidor, base de datos, pey, avisos de pago, respaldo, copias y latencia." />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
+  main { max-width: 640px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 18px 40px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .din { display: inline-flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 800; letter-spacing: -.5px; color: var(--ink); text-decoration: none; }
+  .din img { width: 24px; height: 24px; }
+  .top span { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+  .banner { display: flex; gap: 14px; align-items: center; border-radius: var(--radius-xl); padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); }
+  .banner .big { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--line); color: var(--ink-muted); }
+  .banner .big svg { width: 24px; height: 24px; }
+  .banner h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.4px; }
+  .banner p { margin: 2px 0 0; color: var(--ink-muted); font-size: 13px; }
+  .banner.ok { background: var(--success-bg); border-color: transparent; }
+  .banner.ok .big { background: var(--success); color: #fff; }
+  .banner.bad { background: var(--error-bg); border-color: transparent; }
+  .banner.bad .big { background: var(--error); color: #fff; }
+  .list { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+  .row { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: flex-start; }
+  .row:last-child { border-bottom: 0; }
+  .row .mid { flex: 1; min-width: 0; }
+  .row .n { font-size: 15px; font-weight: 700; }
+  .row .d { font-size: 14px; color: var(--ink-muted); margin-top: 2px; line-height: 1.45; }
+  .row .d b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .st { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-full); white-space: nowrap; }
+  .st svg { width: 14px; height: 14px; }
+  .st.ok { background: var(--success-bg); color: var(--success); }
+  .st.warn { background: var(--pending-bg); color: var(--pending); }
+  .st.bad { background: var(--error-bg); color: var(--error); }
+  .st.info { background: var(--brand-tint); color: var(--brand); }
+  svg.i { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .foot { margin-top: 18px; font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+  .foot a { color: var(--brand); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="din" href="/"><img src="/static/logo-din.svg" alt="" />Din</a>
+    <span>Estado del servicio</span>
+  </div>
+  <section class="banner" id="banner" aria-live="polite">
+    <span class="big" id="bigIcon"></span>
+    <div><h1 id="headline">Revisando…</h1><p id="checked"></p></div>
+  </section>
+  <section class="list" id="list" aria-label="Componentes"></section>
+  <p class="foot">
+    Esta página no muestra datos de ningún negocio: ni montos ni cuántos pagos recibe.
+    Los datos en bruto: <a href="/api/estado">/api/estado</a> · para monitores: <a href="/healthz">/healthz</a>.
+    <br />Volver a <a href="/">Din</a> o <a href="/demo">probar el demo</a>.
+  </p>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const ICONS = {
+    ok: '<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    warn: '<svg class="i" viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="9"/></svg>',
+    bad: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    info: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg>',
+  };
+  const LABEL = { ok: "Bien", warn: "Atención", bad: "Falla", info: "Info" };
+  const ago = (ts) => {
+    const s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+    if (s < 60) return "hace un momento";
+    if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+    if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+    const d = Math.floor(s / 86400); return `hace ${d} ${d === 1 ? "día" : "días"}`;
+  };
+  const sec = (ms) => (ms / 1000).toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const day = (iso) => {
+    const t = new Date(); const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    if (iso === today) return "hoy";
+    return new Date(iso + "T12:00:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+  };
+  const row = (name, st, detail) => `<div class="row"><div class="mid"><div class="n">${esc(name)}</div><div class="d">${detail}</div></div>
+    <span class="st ${st}">${ICONS[st]}${LABEL[st]}</span></div>`;
+
+  function render(e) {
+    const c = e.checks;
+    const banner = $("banner");
+    banner.className = "banner " + (e.ok ? "ok" : "bad");
+    $("bigIcon").innerHTML = e.ok ? ICONS.ok : ICONS.bad;
+    $("headline").textContent = e.ok ? "Todo funciona" : "Hay un problema";
+    $("checked").textContent = `Revisado ${new Date(e.checkedAt * 1000).toLocaleTimeString("es-MX")} · se actualiza solo cada 30 s`;
+    const rows = [];
+    rows.push(row("Servidor", "ok", `En línea desde ${ago(e.upSince)}${e.version ? ` · versión <b>${esc(e.version)}</b>` : ""}`));
+    rows.push(row("Base de datos", !c.database.ok ? "bad" : c.database.persistent ? "ok" : "warn",
+      !c.database.ok ? "No abre." : c.database.persistent ? "Abre bien y vive en un volumen: sobrevive a cada despliegue." : "Abre, pero no está en un volumen persistente."));
+    rows.push(row("pey", c.pey.ok === null ? "info" : c.pey.ok ? "ok" : "bad",
+      c.pey.ok === null ? "Sin configurar." : c.pey.ok ? `Responde${c.pey.ms != null ? ` en <b>${c.pey.ms} ms</b>` : ""}.` : "No responde. Los pagos se recuperan solos cuando vuelva."));
+    rows.push(row("Avisos de pago (webhooks)", !c.webhooks.configured ? "warn" : "info",
+      !c.webhooks.configured ? "Falta el secreto para verificar los avisos de pey."
+        : c.webhooks.lastAt ? `Último aviso de pey <b>${ago(c.webhooks.lastAt)}</b>. De noche puede pasar rato sin pagos.` : "Todavía no llega ningún aviso."));
+    rows.push(row("Respaldo de pagos", !c.recovery.on ? "info" : c.recovery.failing ? "bad" : "ok",
+      !c.recovery.on ? "Apagado." : c.recovery.failing ? "Falla al consultar a pey varias veces seguidas."
+        : `Si un aviso no llega, Din le pregunta a pey cada ${c.recovery.everySeconds} s mientras hay una pantalla abierta.${c.recovery.lastRun ? ` Última revisión ${ago(c.recovery.lastRun)}.` : ""}`));
+    rows.push(row("Copias de la base", !c.backups.enabled ? "info" : c.backups.stale ? "warn" : "ok",
+      !c.backups.enabled ? "Apagadas." : c.backups.lastDate ? `Última copia: <b>${esc(day(c.backups.lastDate))}</b> · ${c.backups.count} guardadas.` : "Todavía no hay ninguna copia."));
+    const d = e.delivery24h;
+    rows.push(row("Entrega de pagos, 24 h", !d.enough ? "info" : d.recoveryPct > 20 ? "warn" : "ok",
+      !d.enough ? "Pocos pagos en las últimas 24 h para calcularlo."
+        : `<b>${d.webhookPct}%</b> llegó por el aviso de pey; <b>${d.recoveryPct}%</b> lo trajo el respaldo.`));
+    const l = e.latency;
+    rows.push(row("Latencia", !l || !l.samples ? "info" : l.medianMs > 3000 ? "warn" : "ok",
+      !l || !l.samples ? "Todavía no hay pagos medidos."
+        : `La bocina suena <b>${sec(l.medianMs)} s</b> después de que pey confirma el pago (mediana de ${l.samples} pagos en ${l.days} días; 95% en menos de <b>${sec(l.p95Ms)} s</b>).`
+          + (l.serverMedianMs != null ? ` Dentro de Din: <b>${l.serverMedianMs} ms</b>.` : "")));
+    $("list").innerHTML = rows.join("");
+  }
+
+  async function load() {
+    try {
+      const r = await fetch("/api/estado", { cache: "no-store" });
+      render(await r.json());
+    } catch {
+      $("banner").className = "banner bad"; $("bigIcon").innerHTML = ICONS.bad;
+      $("headline").textContent = "No se pudo revisar"; $("checked").textContent = "El servidor no contestó. Reintentando…";
+    }
+  }
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>

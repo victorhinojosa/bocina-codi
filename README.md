@@ -107,7 +107,9 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - Instalable como app (PWA).
 
 **Demo (`/demo`)**
-- La bocina y la app del dueño lado a lado, reaccionando al mismo pago.
+- Sin cuenta: entra solo a la tienda demo con su propia cookie, sin tocar la sesión de tu negocio si tienes una.
+- En computadora: la bocina con el QR y "Toca para empezar" (activa el sonido), la app del dueño al lado reaccionando al mismo pago, "Escuchar el último pago real", el cobro a tu celular y los pagos reales recientes.
+- En el celular: paga $0.01 desde el mismo teléfono con un cobro CoDi a tu número o un link de pago (ábrelo o compártelo por WhatsApp). Al volver de la app del banco o de pey, suena la campana de Din.
 
 ## Stack
 
@@ -237,6 +239,11 @@ El servidor necesita un proceso siempre activo (para los eventos en vivo) y un d
 3. En **Variables**, pega el contenido de tu `.env` (Raw Editor) y define `DB_PATH=/data/bocina.db`.
 4. En **Settings → Networking**, genera un dominio público.
 5. Actualiza la URL del webhook en el portal de pey a `https://<tu-dominio>/webhooks/pey`.
+
+### Estado y monitoreo
+
+- **`/estado`**: página pública que dice si Din funciona: servidor (y desde cuándo), base de datos, si pey contesta, el último aviso de pey, el respaldo de pagos, la última copia de la base, qué parte de los pagos de las últimas 24 h llegó por aviso y qué parte por respaldo, y la latencia. No muestra datos de ningún negocio: ni montos ni cuántos pagos. Los datos en bruto están en `/api/estado`.
+- **`/healthz`**: responde `{"ok": true}` si el proceso contesta y la base abre (503 si no). No depende de pey: si pey se cae, Din sigue arriba y el respaldo trae los pagos al volver. Es el indicado para el healthcheck de Railway (`healthcheckPath` en `railway.json`) y para un monitor externo gratuito como UptimeRobot o Better Stack, que avisa por correo si Din deja de contestar.
 
 ### Respaldos
 

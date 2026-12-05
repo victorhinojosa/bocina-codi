@@ -61,6 +61,12 @@ async def demo_page(request: Request) -> FileResponse:
     return _page("demo.html", request)
 
 
+@router.get("/estado")
+async def status_page() -> FileResponse:
+    """Estado público del servicio (sin datos de ningún negocio)."""
+    return FileResponse(config.STATIC_DIR / "estado.html", headers=NO_CACHE)
+
+
 @router.get("/api/qr.svg", include_in_schema=False)
 async def any_qr(text: str) -> Response:
     """QR genérico (p. ej. para abrir la App en el celular desde la pantalla de la computadora)."""
