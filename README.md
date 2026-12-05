@@ -1,5 +1,7 @@
 # Bocina CoDi
 
+[![Pruebas](https://github.com/victorhinojosa/bocina-codi/actions/workflows/tests.yml/badge.svg)](https://github.com/victorhinojosa/bocina-codi/actions/workflows/tests.yml)
+
 **Cobra con CoDi y escucha cada pago.** El cliente escanea el QR del mostrador, paga desde la app de su banco y, en cuanto pey confirma el dinero, la bocina lo dice en voz alta:
 
 > "Recibiste 85 pesos."
@@ -169,6 +171,8 @@ pytest
 ```
 
 Cubren firma inválida, webhooks duplicados, monto incorrecto, dos pagos de la misma venta, webhook que llega después de recuperar el pago, el respaldo al reconectar y las horas en la zona del negocio. No llaman a pey ni usan las llaves del `.env`.
+
+En GitHub corren solas en cada push a `main` y en cada pull request, con Python 3.12 (el de producción) y 3.13 ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ### Conectar el webhook
 
