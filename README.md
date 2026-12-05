@@ -16,10 +16,12 @@ Construido sobre la API de [pey](https://docs.pey.mx) para el Hackatón México 
 
 Esto no es una simulación: está en producción y cobra con CoDi de verdad a través de pey.
 
-1. Abre el **[demo completo](https://web-production-e9e63f91.up.railway.app/demo)** en tu computadora y toca la bocina una vez para activar el sonido.
+1. Abre el **[demo completo](https://web-production-e9e63f91.up.railway.app/demo)** en tu computadora y toca **"Toca para empezar"** para activar el sonido. No necesitas cuenta: entras directo a la tienda demo.
 2. Escanea el QR de la bocina con la app de tu banco, en la sección **CoDi**.
-3. Paga cualquier monto, por ejemplo **$1**.
-4. En segundos la bocina dice **"Recibiste un peso"** y el celular del dueño imprime el comprobante con tu banco y la clave de rastreo.
+3. Paga **$0.01** (o cualquier monto).
+4. En segundos la bocina dice **"Recibiste un centavo"** y el celular del dueño imprime el comprobante con tu banco y la clave de rastreo.
+
+En el celular, el mismo `/demo` es más simple: escribe tu número para recibir un cobro de $0.01 en la app de tu banco, o genera un link de pago (ábrelo o compártelo por WhatsApp). Al pagar suena la campana de Din.
 
 El pago es real y llega a la cuenta del proyecto. También puedes abrir por separado la [bocina 3D](https://web-production-e9e63f91.up.railway.app/bocina) o la [app del dueño](https://web-production-e9e63f91.up.railway.app/app).
 
