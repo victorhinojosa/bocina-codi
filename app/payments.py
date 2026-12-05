@@ -238,10 +238,11 @@ async def record_payment(payload: dict, *, source: str = "webhook", received_ms:
         "speechParts": voice.payment_parts(amount, simulated),  # voz pregenerada (None = usar `speech`)
     }
     event["merchantId"], event["storeId"] = merchant_id, store_id
+    published_ms = timeutil.now_ms()  # el instante en que sale hacia las pantallas
     await bus.publish(event, merchant_id, store_id)
     if announce and received_ms and source == "webhook":
         with connect() as conn:
-            conn.execute("UPDATE payments SET published_ms=? WHERE transaction_id=?", (timeutil.now_ms(), tx_id))
+            conn.execute("UPDATE payments SET published_ms=? WHERE transaction_id=?", (published_ms, tx_id))
     log.info("PAGO %s %s (%s%s): $%.2f qr=%s tx=%s negocio=%s", kind, "SIMULADO" if simulated else "VERIFICADO", source,
              "" if announce else ", sin anunciar", amount, qr_id, tx_id, merchant_id or "?")
     return event
