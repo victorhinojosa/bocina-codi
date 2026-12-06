@@ -46,6 +46,12 @@
   .views button:hover { border-color: var(--brand-tint); background: var(--brand-tint); }
   .views button.on { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
   .drag-hint { margin-top: 8px; font-size: 12px; color: var(--ink-muted); }
+  /* Sin WebGL (celular o tablet viejos): la bocina en plano. El QR, el monto de cada pago y la voz siguen igual. */
+  .flat .views, .flat .drag-hint { display: none; }
+  .flat-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
+  .flat-qr svg { display: block; width: min(64vw, 46vh, 280px); height: auto; background: #fff; padding: 12px; border-radius: var(--radius-xl); box-shadow: 0 8px 30px rgba(11,26,51,.12); }
+  .flat-pay { font-size: 34px; font-weight: 800; letter-spacing: -.8px; color: var(--success); font-variant-numeric: tabular-nums; min-height: 42px; opacity: 0; transition: opacity .25s; }
+  .flat-pay.on { opacity: 1; }
 
   /* log de eventos reales (pagos verificados y conexión) */
   .paylog { margin-top: 12px; width: min(560px, 100%); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px;
@@ -202,14 +208,33 @@ import { createDinStage } from "/static/din-stage.js";
 
   // ---------- bocina 3D ----------
   const Speaker = (() => {
-    let st = null, sb = null, qrLoaded = null;
+    let st = null, sb = null, qrLoaded = null, flat = false, flatTimer = null;
 
     function init() {
-      st = createDinStage($("stage"), {
-        businessName: fixed ? fixed.name : "Mi negocio",
-        isSpeaking: () => Voice.busy,          // la rejilla late mientras suena la voz
-        onUserMove: () => setView(null),
-      });
+      try {
+        st = createDinStage($("stage"), {
+          businessName: fixed ? fixed.name : "Mi negocio",
+          isSpeaking: () => Voice.busy,          // la rejilla late mientras suena la voz
+          onUserMove: () => setView(null),
+        });
+      } catch (e) {
+        // Sin WebGL el 3D no arranca. Antes eso tumbaba toda la bocina (ni conexión ni voz); ahora sigue en plano.
+        console.warn("Sin WebGL: la bocina se muestra en plano", e);
+        initFlat();
+        return;
+      }
+      initStage();
+    }
+
+    function initFlat() {
+      flat = true; st = null;
+      document.documentElement.classList.add("flat");
+      $("stageLoading")?.remove();
+      $("stage").insertAdjacentHTML("beforeend", '<div class="flat-box"><div class="flat-qr" id="flatQr"></div><div class="flat-pay" id="flatPay" aria-live="polite"></div></div>');
+      window.addEventListener("pointerdown", () => Bocina.unlockAudio(), { capture: true });
+    }
+
+    function initStage() {
       sb = st.sb;
       sb.onButton(onDeviceButton);
       sb.setVolume(Math.round(Bocina.volume() * 10));
@@ -221,9 +246,9 @@ import { createDinStage } from "/static/din-stage.js";
     function setView(name) {
       ["viewDefault", "viewQr", "viewBack"].forEach((id) => $(id).classList.toggle("on", id === name));
     }
-    function home() { setView("viewDefault"); st.home(); }
-    function back() { setView("viewBack"); st.back(); }
-    function scanQr() { setView("viewQr"); st.scanQr(0.5); }
+    function home() { setView("viewDefault"); st?.home(); }
+    function back() { setView("viewBack"); st?.back(); }
+    function scanQr() { setView("viewQr"); st?.scanQr(0.5); }
 
     function onDeviceButton(name) {
       if (name === "vol-") changeVolume(-0.1);
@@ -233,7 +258,12 @@ import { createDinStage } from "/static/din-stage.js";
 
     return {
       show(f) {
-        if (!sb) init();
+        if (!sb && !flat) init();
+        if (flat) {
+          syncStatus();
+          if (qrLoaded !== f.qrSvg) { qrLoaded = f.qrSvg; $("flatQr").innerHTML = f.qrSvg; }   // SVG generado por nuestro servidor
+          return;
+        }
         sb.setBusinessName(f.name);
         syncStatus();
         if (qrLoaded !== f.qrSvg) {
@@ -244,7 +274,13 @@ import { createDinStage } from "/static/din-stage.js";
         }
       },
       press(name) { if (sb) sb.pressButton(name); else onDeviceButton(name); },
-      payment(p) { if (sb) sb.showPayment({ amount: p.amount, label: p.simulated ? "Simulación" : p.kind === "amount" ? p.concept : p.kind === "link" ? "Link de pago" : "QR fijo" }); },
+      payment(p) {
+        if (flat) {
+          const el = $("flatPay"); el.textContent = `+${money(p.amount)}`; el.classList.add("on");
+          clearTimeout(flatTimer); flatTimer = setTimeout(() => el.classList.remove("on"), 6000);
+          return;
+        }
+        if (sb) sb.showPayment({ amount: p.amount, label: p.simulated ? "Simulación" : p.kind === "amount" ? p.concept : p.kind === "link" ? "Link de pago" : "QR fijo" }); },
       volume(v) { if (sb) sb.setVolume(Math.round(v * 10)); },
       led(state) { if (sb) sb.setLed(state); },
       bump() { if (sb) sb.bump(); },

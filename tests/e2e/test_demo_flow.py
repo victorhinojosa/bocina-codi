@@ -133,3 +133,31 @@ def test_phone_link_payment_celebrates_after_returning_from_pey(page: Page, serv
     page.reload()
     expect(page.locator("#choose")).to_be_visible()
     expect(page.locator("#done")).to_be_hidden()
+
+
+NO_WEBGL = """
+(() => {
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+    return /webgl/i.test(type) ? null : get.call(this, type, ...a);
+  };
+})();
+"""
+
+
+def test_speaker_without_webgl_still_announces(page: Page, server, webhook):
+    """Un celular o tablet viejo sin WebGL: la bocina se ve en plano, pero se conecta, muestra el QR y avisa."""
+    page.set_viewport_size({"width": 1024, "height": 768})
+    page.add_init_script(NO_WEBGL)
+    track_streams(page)
+    page.goto(server + "/bocina?demo=1")
+
+    expect(page.locator("html")).to_have_class(re.compile(r"\bflat\b"))
+    expect(page.locator("#flatQr svg")).to_be_visible()
+    page.get_by_role("button", name=re.compile("Toca para empezar")).click()
+    wait_for_live_streams(page, 1)
+
+    webhook(fixed_payment("TX-E2E-FLAT", 0.01))
+
+    expect(page.locator("#paylog")).to_contain_text("Pago verificado por pey · $0.01")
+    expect(page.locator("#flatPay")).to_have_text("+$0.01")
