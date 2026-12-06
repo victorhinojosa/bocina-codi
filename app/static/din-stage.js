@@ -30,11 +30,29 @@ const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
  * @param {() => boolean} [o.isSpeaking]  la rejilla late mientras devuelva true
  * @param {() => void} [o.onUserMove]     el usuario empezó a girar la cámara
  */
+/** ¿WebGL dibujado por el procesador y no por una GPU? (SwiftShader, llvmpipe, Microsoft Basic Render…) */
+export function isSoftwareRenderer(gl) {
+  try {
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch { return false; }
+}
+
 export function createDinStage(stage, o = {}) {
   const { businessName = "Mi negocio", interactive = true, idleSway = false, shadows = true, maxPixelRatio = 2,
     isSpeaking = () => false, onUserMove = () => {} } = o;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  // Sin GPU (WebGL por software) el 3D congela la página varios segundos al arrancar. Mejor fallar de inmediato:
+  // la bocina pasa a su vista plana y la landing deja la imagen. failIfMajorPerformanceCaveat lo pide al navegador,
+  // pero Chromium no siempre marca SwiftShader así, por eso también se revisa el nombre del renderizador.
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance",
+    failIfMajorPerformanceCaveat: true });
+  if (isSoftwareRenderer(renderer.getContext())) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw new Error("WebGL por software: se usa la vista plana");
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

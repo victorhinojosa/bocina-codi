@@ -219,7 +219,7 @@ import { createDinStage } from "/static/din-stage.js";
         });
       } catch (e) {
         // Sin WebGL el 3D no arranca. Antes eso tumbaba toda la bocina (ni conexión ni voz); ahora sigue en plano.
-        console.warn("Sin WebGL: la bocina se muestra en plano", e);
+        console.warn("Sin 3D (no hay WebGL o es por software): la bocina se muestra en plano", e);
         initFlat();
         return;
       }
