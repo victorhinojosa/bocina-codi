@@ -131,6 +131,28 @@ def browser_context_args(browser_context_args):
     return {**browser_context_args, "locale": "es-MX", "timezone_id": "America/Mexico_City"}
 
 
+# Con --tracing (como corre CI), Playwright deja cada iframe nuevo como si el visitante ya lo hubiera tocado:
+# navigator.userActivation.hasBeenActive amanece en true. La bocina lee eso para saber si ya puede sonar, así que
+# daba el sonido por desbloqueado y no mostraba "Toca para empezar" (solo fallaba con trazas). Aquí cada página
+# responde como la de un visitante nuevo: false hasta su primer toque o tecla de verdad.
+FRESH_VISITOR = """
+(() => {
+  const ua = navigator.userActivation;
+  if (!ua) return;
+  let touched = false;
+  for (const ev of ["pointerdown", "keydown", "touchstart"])
+    addEventListener(ev, (e) => { if (e.isTrusted) touched = true; }, { capture: true });
+  Object.defineProperty(ua, "hasBeenActive", { configurable: true, get: () => touched });
+})();
+"""
+
+
+@pytest.fixture(autouse=True)
+def _fresh_visitor(request):
+    if "page" in request.fixturenames:
+        request.getfixturevalue("context").add_init_script(FRESH_VISITOR)
+
+
 @pytest.fixture(scope="session")
 def browser_type_launch_args(browser_type_launch_args):
     # la bocina usa Web Audio; sin esto Chromium sin pantalla puede negarse a sonar
