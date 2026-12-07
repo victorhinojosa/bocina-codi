@@ -1,29 +1,24 @@
-# Bocina CoDi
+# Din
 
 [![Pruebas](https://github.com/victorhinojosa/bocina-codi/actions/workflows/tests.yml/badge.svg)](https://github.com/victorhinojosa/bocina-codi/actions/workflows/tests.yml)
 
-**Cobra con CoDi y escucha cada pago.** El cliente escanea el QR del mostrador, paga desde la app de su banco y, en cuanto pey confirma el dinero, la bocina lo dice en voz alta:
+**Cobra con CoDi y confirma al instante que te pagaron.** El cliente paga desde la app de su banco y, en cuanto pey confirma el dinero, tu celular suena y te muestra el comprobante: monto, banco y clave de rastreo. Nada de capturas de pantalla que revisar, sin terminal y sin nada que instalar para el cliente.
+
+Y en el mostrador, la bocina Din lo dice en voz alta:
 
 > "Recibiste 85 pesos."
 
-Sin terminal, sin capturas de pantalla que revisar y sin instalar nada para el cliente. Y para el dueño, una app en el celular para ver cada pago al instante y cobrar a distancia.
+![La demo en computadora: la bocina del mostrador anuncia el pago y el celular del dueño imprime el comprobante](docs/demo.jpg)
 
-![Demo: un pago real con CoDi; la bocina lo anuncia y la app del dueño lo muestra al instante](docs/demo.gif)
+Construido sobre la API de [pey](https://docs.pey.mx) para el Hackatón México 2026. Está en producción y cobra con CoDi de verdad.
 
-Construido sobre la API de [pey](https://docs.pey.mx) para el Hackatón México 2026.
+## Pruébalo en 30 segundos, con un pago real
 
-## Pruébalo en vivo, con un pago real
+1. Abre el **[demo](https://web-production-e9e63f91.up.railway.app/demo)** en tu computadora y toca **"Toca para empezar"** para activar el sonido. No necesitas cuenta.
+2. Escanea el QR de la bocina con la app de tu banco, en la sección **CoDi**, y paga **$0.01** (o cualquier monto).
+3. En segundos la bocina dice **"Recibiste un centavo"** y el celular del dueño imprime el comprobante con tu banco y la clave de rastreo.
 
-Esto no es una simulación: está en producción y cobra con CoDi de verdad a través de pey.
-
-1. Abre el **[demo completo](https://web-production-e9e63f91.up.railway.app/demo)** en tu computadora y toca **"Toca para empezar"** para activar el sonido. No necesitas cuenta: entras directo a la tienda demo.
-2. Escanea el QR de la bocina con la app de tu banco, en la sección **CoDi**.
-3. Paga **$0.01** (o cualquier monto).
-4. En segundos la bocina dice **"Recibiste un centavo"** y el celular del dueño imprime el comprobante con tu banco y la clave de rastreo.
-
-En el celular, el mismo `/demo` es más simple: escribe tu número para recibir un cobro de $0.01 en la app de tu banco, o genera un link de pago (ábrelo o compártelo por WhatsApp). Al pagar suena la campana de Din.
-
-El pago es real y llega a la cuenta del proyecto. También puedes abrir por separado la [app del dueño](https://web-production-e9e63f91.up.railway.app/app).
+En el celular, el mismo `/demo` es más simple: escribe tu número para recibir un cobro de $0.01 en la app de tu banco, o genera un link de pago y ábrelo o compártelo por WhatsApp. Al pagar suena la campana de Din. El pago es real y llega a la cuenta del proyecto. También puedes abrir por separado la [app del dueño](https://web-production-e9e63f91.up.railway.app/app).
 
 ---
 
@@ -31,36 +26,22 @@ El pago es real y llega a la cuenta del proyecto. También puedes abrir por sepa
 
 Son las dos de la tarde en una tiendita y hay fila. Un cliente paga con transferencia y le enseña su celular a Doña Mari: "ya quedó". Ella no tiene tiempo de abrir la app de su banco, así que confía en la captura de pantalla. Las capturas se pueden falsificar, y por eso muchos negocios todavía prefieren el efectivo.
 
-CoDi existe desde 2019: transferencias inmediatas, sin terminal y sin comisión por tarjeta. Lo que le falta en el mostrador es responder, sin mirar ninguna pantalla, la única pregunta que importa: **¿de verdad me pagaron?**
+CoDi existe desde 2019: transferencias inmediatas, sin terminal y sin comisión por tarjeta. Lo que le falta en el mostrador es responder al instante, sin abrir la app del banco, la única pregunta que importa: **¿de verdad me pagaron?**
 
-## La solución: escucharlo
+## Simple a propósito
+
+En India, millones de comercios tienen una bocina que anuncia cada pago en voz alta; la Soundbox de Paytm es la más conocida. Din lleva esa idea a CoDi, con una regla: si algo se puede quitar del camino del tendero, se quita.
+
+- **Darte de alta son dos pantallas.** El nombre del negocio, tu nombre y tu CLABE; luego tu celular y un PIN. Sin correo, sin documentos y sin terminal. Din registra tu CLABE en CoDi con pey; Banxico la activa en hasta 5 días hábiles; mientras tanto la App muestra el avance y no permite cobrar, y cambia sola cuando queda lista.
+- **Cada pago llega como un comprobante, con sonido.** Solo cuando pey lo confirma, con el monto en letra, el banco de quien pagó y la clave de rastreo. Sin abrir la app del banco.
+- **La bocina suma, no es requisito.** La Din Box anuncia cada pago en voz alta en el mostrador, así que quien atiende escucha "Recibiste 85 pesos" y sigue atendiendo. Hoy es un prototipo: el modelo 3D de la demo funciona en el navegador (`/bocina`) y se vincula a tu tienda con un código de 6 dígitos.
+- **El cliente no instala nada.** Escanea el QR con la app de su banco, pone el monto y paga.
+- **Un solo botón para cobrar.** "Cobrar" muestra el QR fijo; desde ahí se agrega un monto exacto, se manda el cobro al celular del cliente o un link de pago.
+- **El dueño pregunta en lugar de buscar.** "¿Cuánto vendí hoy?", "¿Cómo me fue hoy?" o "Cóbrale 90 de dos tortas", por texto o por voz. Y el corte del día está a un toque.
 
 | Para el cliente | Para el tendero | Para el dueño |
 |---|---|---|
-| Escanea el QR con la app de su banco, pone el monto y paga. Nada que instalar. | Escucha "Recibiste 85 pesos" y sigue atendiendo. Nada que revisar. | Ve cada pago al instante en su celular, con el banco de quien pagó, y cobra a distancia. |
-
-- **La bocina (`/bocina`)**: lleva el QR fijo del negocio y anuncia cada pago en voz alta, uno por uno y en orden aunque lleguen varios a la vez. En el demo es un modelo 3D interactivo; en el roadmap, un aparato de bajo costo.
-- **La app del dueño (`/app`)**: los pagos del día y del historial, cobros con monto exacto, cobro directo al celular del cliente y un asistente al que se le pregunta "¿cuánto vendí hoy?".
-
-**La confirmación nunca viene del cliente.** Un pago solo se anuncia cuando pey lo confirma: por el aviso con firma verificada ([Standard Webhooks](https://www.standardwebhooks.com/)) o, si ese aviso se pierde, consultando directamente la API de pey. Una captura de pantalla no hace sonar la bocina.
-
-**Cuentas.** Cada negocio se registra desde la App con el nombre del negocio, el nombre del titular, su CLABE, su celular y un PIN de 6 dígitos. El servidor registra la CLABE en pey (`POST /bank-account`) y Banxico la activa en CoDi en hasta 5 días hábiles; mientras tanto la App muestra el avance y no permite cobrar. Cuando pey avisa con el webhook `bank.account.updated`, se crea el QR fijo del negocio con su `bankAccountId`, así el dinero de cada pago cae directo en su cuenta. Se entra con celular y PIN (5 intentos fallidos bloquean 15 minutos); la sesión dura 90 días en una cookie segura. Cada negocio solo ve y escucha sus propios pagos.
-
-**Bocina vinculada.** La bocina del mostrador no tiene usuario: muestra un código de 6 dígitos y el dueño lo escribe en su App (Perfil → Bocina → Vincular una bocina). Desde ahí solo anuncia los pagos de esa tienda.
-
-**Cuenta demo.** Con `DEMO_PHONE` y `DEMO_PIN`, en computadora `/app` muestra las credenciales de Ramón al lado del teléfono. Todo es real: la cuenta, el QR y los pagos. El cobro al celular está limitado (3 por sesión, 30 al día, máximo $50) y no se puede cambiar el QR fijo.
-
-**Link de pago.** Desde "Agregar monto", "Mandar link de pago" crea una página de pago de pey (tarjeta o CoDi) para mandarla por WhatsApp a quien no está enfrente. El pago llega con el webhook `payment_link.status_updated` (y el respaldo lo revisa con `GET /payment-link/{id}`), se anuncia con sonido y entra al historial como *Link de pago*; el monto es la base más la propina, sin la comisión que paga el cliente. pey no permite elegir la cuenta de depósito del link, así que por ahora solo está disponible en la cuenta que cobra en la cuenta de la API key (la demo): a un negocio con CLABE propia nunca se le cobra en nuestra cuenta. Necesita HTTPS (Railway o `PUBLIC_URL`).
-
-**Sonido de pago.** Cada pago suena con un "ka-ching" sintetizado en la bocina y, por defecto, también en el celular del dueño (se puede apagar en Perfil → Bocina).
-
-**Voz pregenerada.** Los anuncios no llaman a ElevenLabs: se arman con 148 audios cortos generados una sola vez ("Recibiste" · "cincuenta" · "pesos" · "con" · "veinte" · "centavos"). Cubren cualquier monto hasta $99,999.99, el botón "Último pago" con su hora y los avisos ("Sin conexión"). El servidor manda en cada aviso la lista de piezas (`speechParts`) y el navegador las reproduce seguidas con Web Audio. Si falta algún audio o el monto es mayor, se usa ElevenLabs en vivo o la voz del teléfono. Las respuestas del asistente sí se generan en vivo, solo cuando se pregunta por voz. Para generar la voz (una vez, con `ELEVENLABS_API_KEY` en el `.env`):
-
-```bash
-python scripts/generate_voice.py          # genera lo que falte en app/static/voice/<voz>/
-```
-
-**Respaldo del webhook.** Mientras haya una pantalla conectada, el servidor consulta a pey cada 45 s (y en cuanto una pantalla se reconecta) los pagos del QR fijo, de los QR con monto y de los cobros al celular pendientes. El `transactionId` es la clave: un pago nunca se guarda ni se anuncia dos veces, llegue primero por el webhook o por el respaldo. Solo se anuncian en voz los pagos de los últimos 2 minutos; los más viejos entran al historial marcados como *Recuperado*. Cada pago guarda `paid_at` (cuándo pagó, según pey), `received_at` (cuándo llegó el webhook) y `created_at` (cuándo lo registró la app).
+| Escanea, pone el monto y paga. Nada que instalar. | Escucha "Recibiste 85 pesos" y sigue atendiendo. Nada que revisar. | Ve cada pago al instante con el banco de quien pagó, cobra a distancia y saca su corte. |
 
 ## Cómo funciona
 
@@ -73,7 +54,7 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
                                  ├─ descarta duplicados (webhook-id / transactionId)
                                  └─ guarda el pago
                        respaldo: si el webhook no llega, el servidor consulta
-                       GET /transaction/codi/qr/{id} cada 45 s y al reconectar
+                       a pey los pagos cada 45 s y al reconectar
                                          │
                                   Server-Sent Events
                          ┌───────────────┴───────────────┐
@@ -82,42 +63,72 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
                  + registro del pago             movimientos al instante
 ```
 
+**La confirmación nunca viene del cliente.** Un pago solo se anuncia cuando pey lo confirma: por el aviso con firma verificada ([Standard Webhooks](https://www.standardwebhooks.com/)) o, si ese aviso se pierde, consultando directamente la API de pey. Una captura de pantalla no hace sonar la bocina.
+
+**Cada negocio cobra en su propia cuenta.** Al registrarse, el servidor da de alta la CLABE en pey (`POST /bank-account`). Cuando pey avisa con el webhook `bank.account.updated` que Banxico la activó, se crea el QR fijo del negocio con su `bankAccountId`: el dinero de cada pago cae directo en su cuenta, no en la nuestra. Cada negocio solo ve y escucha sus propios pagos.
+
+**Voz pregenerada.** Los anuncios no esperan a un servicio de voz: se arman con 148 audios cortos generados una sola vez con ElevenLabs ("Recibiste" · "cincuenta" · "pesos" · "con" · "veinte" · "centavos"). Cubren cualquier monto hasta $99,999.99, el botón "Último pago" con su hora y avisos como "Sin conexión". El servidor manda en cada aviso la lista de piezas (`speechParts`) y el navegador las reproduce seguidas con Web Audio. Si falta algún audio o el monto es mayor, se usa ElevenLabs en vivo o la voz del teléfono. Si llegan varios pagos a la vez, se anuncian uno por uno, completos y en orden.
+
+### Cómo usamos la API de pey
+
+| Para qué | pey |
+|---|---|
+| QR fijo (`amount: 0`, el cliente pone el monto) y QR con monto exacto (vence a los 15 min) | `POST /codi/qr`, con el `bankAccountId` del negocio |
+| Cobro directo al celular del cliente | `POST /codi/pn` |
+| Link de pago (tarjeta o CoDi) para mandar por WhatsApp | `POST /payment-link/create` · `GET /payment-link/{id}` |
+| Alta del negocio con su CLABE | `POST /bank-account` · `GET /bank-account/{id}` · webhook `bank.account.updated` |
+| Pagos confirmados | webhooks `codi.qr.payment_received`, `codi.pn.payment_received` y `payment_link.status_updated`, firmados con Standard Webhooks |
+| Respaldo si un webhook no llega | `GET /transaction/codi/qr/{id}` · `GET /transaction/bank-account/{id}` · `GET /transaction/{id}` |
+
+### Confiabilidad y seguridad
+
+- **Un pago, un anuncio.** El `webhook-id` y el `transactionId` son la clave: un pago nunca se guarda ni se anuncia dos veces, llegue primero por el webhook o por el respaldo.
+- **Respaldo del webhook.** Mientras haya una pantalla conectada, el servidor consulta a pey cada 45 s (y en cuanto una pantalla se reconecta) los pagos del QR fijo, de los QR con monto y de los cobros al celular pendientes. Solo se anuncian en voz los pagos de los últimos 2 minutos; los más viejos entran al historial marcados como *Recuperado*. Cada pago guarda `paid_at` (según pey), `received_at` (cuándo llegó el webhook) y `created_at`.
+- **Latencia medida en producción.** Cada bocina reporta cuándo empezó a sonar un pago real, con su reloj ajustado al del servidor (tres idas y vueltas, como NTP). La landing publica la mediana y el p95 de los últimos 7 días, del webhook de pey a que la bocina suena. El tiempo del banco hasta el webhook de pey no lo controlamos ni lo sumamos: por eso dice "después de que pey confirma".
+- **Cuentas.** El PIN se guarda con scrypt y las sesiones como sha256 del token de su cookie (`HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS; duran 90 días). 5 PIN equivocados bloquean ese celular 15 minutos (y 20 intentos, la IP).
+- **Límites del cobro al celular.** Para que una sesión robada o un error no llene de solicitudes a nadie: 6 por minuto, 150 al día y 4 por hora al mismo número, por negocio. Si una misma venta se paga dos veces, se marca como pago duplicado.
+- **El link de pago no desvía dinero.** pey no permite elegir la cuenta de depósito de un link, así que solo lo usan los negocios que cobran en la cuenta de la API key (la demo): a un negocio con CLABE propia nunca se le cobra en nuestra cuenta. El pago llega con `payment_link.status_updated` (y el respaldo lo revisa con `GET /payment-link/{id}`) y se registra la base más la propina, sin la comisión que paga el cliente. Necesita HTTPS (Railway o `PUBLIC_URL`).
+- **Demo aislada.** La demo entra con su propia cookie y no toca la sesión de tu negocio. El cobro al celular está limitado (3 por sesión, 30 al día, máximo $50) y no se puede cambiar el QR fijo.
+- **Datos seguros.** Copia diaria de la base, consistente aunque estén llegando pagos y verificada con `PRAGMA integrity_check`; el CSV del corte escapa las celdas que Excel ejecutaría como fórmula.
+- **Monitoreo público.** [`/estado`](https://web-production-e9e63f91.up.railway.app/estado) dice si Din funciona (servidor, base, pey, último aviso, respaldo, copias, latencia) sin mostrar datos de ningún negocio; `/healthz` es para monitores externos.
+
+### Pruebas
+
+- **Unitarias** (`pytest`): firma inválida, webhooks duplicados, monto incorrecto, dos pagos de la misma venta, webhook que llega después de recuperar el pago, el respaldo al reconectar, cuentas y sesiones, el corte del día, la latencia, el estado y las horas en la zona del negocio. No llaman a pey ni usan las llaves del `.env`.
+- **De punta a punta** ([`tests/e2e`](tests/e2e)): un servidor Din real con base temporal y un pey falso, Chromium con Playwright y pagos que entran como webhooks firmados. La bocina lo anuncia en menos de 3 segundos y el celular del dueño imprime el comprobante; el cobro al celular suena con la campana; el link de pago regresa de pey a `/demo?pagado=1`; y la bocina sigue funcionando en un dispositivo sin WebGL.
+- Corren en GitHub en cada push y pull request, con Python 3.12 (el de producción) y 3.13 ([`tests.yml`](.github/workflows/tests.yml)). Railway solo despliega si pasan.
+
 ## Funcionalidades
 
-**Bocina (mostrador)**
-- QR fijo (`amount: 0`, sin expiración): el cliente ingresa el monto al pagar.
-- Anuncio por voz de cada pago, con fila: si llegan varios pagos a la vez se anuncian uno por uno, completos y en orden.
-- Bocina 3D interactiva: botones de volumen y repetir el último pago (también con teclado: ↑ ↓ y U); el LED indica el estado.
-- Registro en vivo de los pagos verificados por pey y de la conexión; avisa en voz si se pierde la conexión.
-- Mide su latencia: cada bocina reporta cuándo empezó a sonar un pago real, con su reloj ajustado al del servidor (tres idas y vueltas, como NTP). La landing publica la mediana y el p95 de los últimos 7 días, del webhook de pey a que suena. El tiempo de pey (del banco a su webhook) no lo controlamos ni lo sumamos: por eso dice "después de que pey confirma".
+**Bocina (mostrador, `/bocina`)**
+- QR fijo del negocio, sin expiración: el cliente pone el monto al pagar.
+- Anuncio por voz de cada pago, con fila, y registro en vivo de los pagos verificados por pey; avisa en voz si se pierde la conexión.
+- Bocina 3D interactiva: botones de volumen y repetir el último pago (también con teclado: ↑ ↓ y U); el LED indica el estado. En dispositivos sin WebGL o sin GPU se muestra en plano y sigue anunciando.
+- Se vincula a la tienda con un código de 6 dígitos que el dueño escribe en su App (Perfil → Bocina → Vincular una bocina).
 
-**App del dueño**
-- Total de hoy (y de ayer) y movimientos de los últimos 30 días agrupados por día, en tiempo real.
-- Cada movimiento muestra el banco y los últimos 4 dígitos de la cuenta de quien pagó.
-- Botón "Cobrar": muestra el QR fijo y permite agregar un monto para generar un QR con monto exacto, que vence a los 15 minutos (el QR fijo nunca vence).
-- Cobro al celular: con el monto y el número del cliente, pey le envía el cobro CoDi a la app de su banco. Queda como pendiente con cuenta regresiva y se confirma al llegar el pago; si vence o falla, se puede reenviar o generar un QR con el mismo monto. Si una misma venta se paga dos veces, se marca como pago duplicado. Para que una sesión robada o un error no llene de solicitudes a nadie, cada negocio puede mandar 6 por minuto, 150 al día y 4 por hora al mismo número.
+**App del dueño (`/app`)**
+- Total de hoy (y de ayer) y movimientos de los últimos 30 días agrupados por día, en tiempo real; cada movimiento muestra el banco y los últimos 4 dígitos de la cuenta de quien pagó.
+- "Cobrar": QR fijo, QR con monto exacto, cobro al celular (queda pendiente con cuenta regresiva; si vence o falla, se reenvía o se genera un QR con el mismo monto) y link de pago.
 - Comprobante de "Pago recibido" con el monto en letra, el banco de origen y la clave de rastreo.
-- Corte del día (toca la tarjeta de Hoy): total y ticket promedio, comparación con ayer y con el mismo día de la semana pasada (si es hoy, hasta esta misma hora), pagos por hora, cuánto entró por cada tipo de cobro y qué revisar: pagos con otro monto, ventas pagadas dos veces, cobros sin pagar y pagos que trajo el respaldo. Se escucha en voz, se comparte por WhatsApp y se baja para Excel. Se puede ver cualquier día del último año.
-- Búsqueda de pagos y asistente por texto o voz en la misma barra: "¿Cuánto vendí hoy?", "¿Cómo me fue hoy?", "Cóbrale 90 de dos tortas".
-- Perfil con Mi QR para compartir como imagen, cuenta de depósito y ajustes de sonido.
-- Registro con CLABE (validada al escribirla, con el nombre del banco) y entrada con celular y PIN.
-- Pantalla de activación mientras Banxico da de alta la CLABE en CoDi; cambia sola al quedar lista.
-- Vincular la bocina del mostrador con un código de 6 dígitos.
-- Ajustes para cambiar el nombre del negocio (sin crear otro QR: el impreso sigue funcionando).
+- Corte del día (toca la tarjeta de Hoy): total y ticket promedio, comparación con ayer y con el mismo día de la semana pasada (si es hoy, hasta esta misma hora), pagos por hora, cuánto entró por cada tipo de cobro y qué revisar: pagos con otro monto, ventas pagadas dos veces, cobros sin pagar y pagos que trajo el respaldo. Se escucha en voz, se comparte por WhatsApp y se baja para Excel. Cualquier día del último año.
+- Búsqueda de pagos y asistente por texto o voz en la misma barra.
+- Sonido de pago ("ka-ching") también en el celular del dueño; se puede apagar en Perfil → Bocina.
+- Perfil con Mi QR para compartir como imagen, cuenta de depósito, cambio de nombre del negocio (sin crear otro QR: el impreso sigue funcionando) y ajustes de sonido.
+- Registro con CLABE validada al escribirla (con el nombre del banco), entrada con celular y PIN, y pantalla de activación mientras Banxico da de alta la CLABE.
 - Instalable como app (PWA).
 
 **Demo (`/demo`)**
-- Sin cuenta: entra solo a la tienda demo con su propia cookie, sin tocar la sesión de tu negocio si tienes una.
-- En computadora: la bocina con el QR y "Toca para empezar" (activa el sonido), la app del dueño al lado reaccionando al mismo pago, "Escuchar el último pago real", el cobro a tu celular y los pagos reales recientes.
-- En el celular: paga $0.01 desde el mismo teléfono con un cobro CoDi a tu número o un link de pago (ábrelo o compártelo por WhatsApp). Al volver de la app del banco o de pey, suena la campana de Din.
+- En computadora: la bocina y la app del dueño lado a lado reaccionando al mismo pago, "Escuchar el último pago real", el cobro a tu celular y los pagos reales recientes.
+- En el celular: paga $0.01 desde el mismo teléfono con un cobro CoDi a tu número o un link de pago. Al volver de la app del banco o de pey, suena la campana de Din.
 
 ## Stack
 
-- **Backend:** Python, FastAPI, SQLite, Server-Sent Events.
-- **Pagos:** API de pey (CoDi), webhooks firmados con Standard Webhooks.
-- **Voz:** ElevenLabs (texto a voz) con respaldo en la voz del navegador; Web Speech API para dictado.
-- **Asistente:** LLM vía API de Anthropic (opcional; sin llave funciona con reglas simples).
-- **Frontend:** HTML, CSS y JavaScript sin frameworks.
+- **Backend:** Python, FastAPI, SQLite (WAL), Server-Sent Events.
+- **Pagos:** API de pey (CoDi y links de pago), webhooks firmados con Standard Webhooks.
+- **Voz:** audios pregenerados con ElevenLabs y Web Audio, con respaldo en ElevenLabs en vivo y la voz del navegador; Web Speech API para dictado.
+- **Asistente:** Claude vía la API de Anthropic (opcional; sin llave funciona con reglas simples).
+- **Frontend:** HTML, CSS y JavaScript sin frameworks; three.js para la bocina 3D.
+- **Infraestructura:** Railway con volumen persistente; GitHub Actions para las pruebas.
 
 ## Estructura
 
@@ -126,34 +137,41 @@ app/
   main.py            Arma la app: rutas, arranque y respaldo en segundo plano
   config.py          Variables de entorno
   db.py              Tablas SQLite y migraciones
-  timeutil.py        Horas en la zona del negocio (BUSINESS_TZ) y horas habladas
-  speech.py          Montos en letra y frases para la voz
+  auth.py            PIN, sesiones, bocinas vinculadas y cookie de la demo
+  merchants.py       Negocios: alta con su CLABE en pey, activación en CoDi y la cuenta demo
   pey.py             Cliente de la API de pey
   payments.py        Registrar un pago (una sola vez), anunciarlo e historial
   recovery.py        Respaldo del webhook: recupera pagos consultando a pey
+  corte.py           Corte del día y su CSV
+  latency.py         Del webhook a que la bocina suena: mediana y p95
+  health.py          Lo que muestra /estado
   backup.py          Copia diaria de la base, retención y restaurar al arrancar
+  speech.py          Montos en letra y frases para la voz
+  voice.py           Voz pregenerada: qué audios arman cada anuncio
+  timeutil.py        Horas en la zona del negocio (BUSINESS_TZ) y horas habladas
   events.py          Eventos en vivo (SSE)
-  routes/            Endpoints: cobros, historial, webhook, voz, páginas, estado
+  routes/            Endpoints: cuentas, cobros, links, historial, webhook, voz, páginas, estado, admin
   static/
-    index.html       Mostrador: bocina 3D interactiva
+    landing.html     Página de inicio (y landing/)
+    index.html       Mostrador: la bocina
     app.html         App del dueño
     demo.html        Demo: bocina y app lado a lado con el mismo pago
-    soundbox-display.js  Modelo 3D de la bocina (three.js)
-    pey-codi.svg     Logo pey · CoDi
-    vendor/three/    three.js r170
+    estado.html      Estado público del servicio
     common.js        Fila de voz, eventos en vivo y utilidades compartidas
-    icon.svg
-docs/demo.gif        GIF del demo para este README
-tests/               Pruebas (pytest)
-requirements.txt
-requirements-dev.txt Dependencias para las pruebas
-requirements-e2e.txt Playwright, para las pruebas de punta a punta
-Procfile             Comando de arranque
-railway.json         Configuración de despliegue en Railway
-.env.example         Variables de entorno
+    din-stage.js     Escena 3D de la bocina (o vista plana sin WebGL)
+    soundbox-display.js  Modelo 3D de la Din Box (three.js)
+    voice/           Los 148 audios pregenerados
+    vendor/          three.js y GSAP
+docs/demo.jpg        Captura del demo para este README
+scripts/             Generar los audios de la voz
+tests/               Pruebas (pytest) y tests/e2e (Playwright)
+requirements.txt     · requirements-dev.txt (pruebas) · requirements-e2e.txt (Playwright)
+Procfile · railway.json · .python-version · .env.example
 ```
 
-## Correr en local
+## Desarrollo
+
+### Correr en local
 
 Requisitos: Python 3.12+ y una cuenta en [pey](https://portal.pey.mx).
 
@@ -165,29 +183,18 @@ cp .env.example .env             # agrega tu PEY_API_KEY
 uvicorn app.main:app --reload --port 8000
 ```
 
-- Landing: http://localhost:8000
-- Bocina: http://localhost:8000/bocina
-- App del dueño: http://localhost:8000/app
-- Demo: http://localhost:8000/demo
+Landing en http://localhost:8000, bocina en `/bocina`, app del dueño en `/app`, demo en `/demo` y estado en `/estado`.
 
-### Pruebas
+### Correr las pruebas
 
 ```bash
 pip install -r requirements-dev.txt
-pytest
-```
+pytest                                   # unitarias
 
-Cubren firma inválida, webhooks duplicados, monto incorrecto, dos pagos de la misma venta, webhook que llega después de recuperar el pago, el respaldo al reconectar y las horas en la zona del negocio. No llaman a pey ni usan las llaves del `.env`.
-
-De punta a punta, el demo en un navegador de verdad ([`tests/e2e`](tests/e2e)): un servidor Din real con base temporal y un pey falso, Chromium con Playwright y pagos que entran como webhooks firmados. Prueba el escenario de la compu (la bocina lo anuncia en menos de 3 segundos y el celular del dueño imprime el comprobante), el cobro al celular (suena la campana, no la frase) y el link de pago que regresa de pey a `/demo?pagado=1`.
-
-```bash
 pip install -r requirements-e2e.txt
 python -m playwright install chromium
-pytest tests/e2e
+pytest tests/e2e                         # de punta a punta
 ```
-
-En GitHub corren solas en cada push a `main` y en cada pull request, con Python 3.12 (el de producción) y 3.13, y las de punta a punta en un trabajo aparte ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ### Conectar el webhook
 
@@ -201,7 +208,16 @@ ngrok http 8000        # o: cloudflared tunnel --url http://localhost:8000
 2. Copia el secreto (`whsec_...`) en `PEY_WEBHOOK_SECRET` y reinicia el servidor.
 3. Haz un pago de prueba. Si no llega, revisa los **Logs de Webhook** del portal.
 
-## Variables de entorno
+### Generar la voz
+
+Una sola vez, con `ELEVENLABS_API_KEY` en el `.env`:
+
+```bash
+python scripts/generate_voice.py          # genera lo que falte en app/static/voice/<voz>/
+```
+
+<details>
+<summary><b>Variables de entorno</b></summary>
 
 | Variable | Requerida | Descripción |
 |---|---|---|
@@ -213,7 +229,7 @@ ngrok http 8000        # o: cloudflared tunnel --url http://localhost:8000
 | `DEPOSIT_ACCOUNT_LABEL` | No | Cómo se muestra la cuenta de depósito de la demo, ej. `BBVA ···· 2702` |
 | `SESSION_DAYS` | No | Días que dura la sesión (por defecto 90) |
 | `PUBLIC_URL` | No | URL pública `https://` para las páginas de regreso del link de pago (por defecto la del proxy) |
-| `ADMIN_TOKEN` | No | Activa `/api/admin/merchants` (ver negocios) y `/api/admin/merchants/link` (ligar una CLABE ya registrada en pey). Vacío = apagado |
+| `ADMIN_TOKEN` | No | Activa `/api/admin/merchants` (ver negocios), `/api/admin/merchants/link` (ligar una CLABE ya registrada en pey) y las copias de la base. Vacío = apagado |
 | `PUSH_EXPIRATION` | No | Segundos que dura una solicitud de cobro al celular (mínimo 360; por defecto 900) |
 | `PUSH_PER_MINUTE` / `PUSH_PER_DAY` / `PUSH_PER_PHONE_HOUR` | No | Límites del cobro al celular de cada negocio (por defecto 6 por minuto, 150 al día y 4 por hora al mismo número) |
 | `FIXED_QR_ID` / `FIXED_QR_STRING` | No | Amarra el QR fijo de la demo; sobrevive reinicios y deploys |
@@ -227,10 +243,12 @@ ngrok http 8000        # o: cloudflared tunnel --url http://localhost:8000
 | `BACKUP_ENABLED` | No | Copia diaria de la base (por defecto `true`) |
 | `BACKUP_DIR` | No | Carpeta de las copias (por defecto `backups/` junto a la base: `/data/backups` en Railway) |
 | `BACKUP_KEEP_DAILY` / `BACKUP_KEEP_WEEKLY` | No | Copias diarias que se guardan y semanas anteriores con una copia cada una (por defecto 7 y 4) |
-| `RESTORE_BACKUP` | No | Nombre de una copia para restaurarla al arrancar (ver [Respaldos](#respaldos)). Quitar después |
+| `RESTORE_BACKUP` | No | Nombre de una copia para restaurarla al arrancar (ver Respaldos). Quitar después |
 | `ALLOW_SIMULATION` | No | Permite simular pagos para pruebas; dejar en `false` en producción |
 
-## Despliegue
+</details>
+
+### Despliegue
 
 El servidor necesita un proceso siempre activo (para los eventos en vivo) y un disco persistente (para SQLite), por lo que se despliega en [Railway](https://railway.com) en lugar de una plataforma serverless.
 
@@ -240,12 +258,10 @@ El servidor necesita un proceso siempre activo (para los eventos en vivo) y un d
 4. En **Settings → Networking**, genera un dominio público.
 5. Actualiza la URL del webhook en el portal de pey a `https://<tu-dominio>/webhooks/pey`.
 
-### Estado y monitoreo
+**Estado y monitoreo.** `/estado` es una página pública que dice si Din funciona: servidor (y desde cuándo), base de datos, si pey contesta, el último aviso de pey, el respaldo de pagos, la última copia de la base, qué parte de los pagos de las últimas 24 h llegó por aviso y qué parte por respaldo, y la latencia. No muestra datos de ningún negocio: ni montos ni cuántos pagos. Los datos en bruto están en `/api/estado`. `/healthz` responde `{"ok": true}` si el proceso contesta y la base abre (503 si no); no depende de pey: si pey se cae, Din sigue arriba y el respaldo trae los pagos al volver. Es el indicado para el healthcheck de Railway (`healthcheckPath` en `railway.json`) y para un monitor externo gratuito como UptimeRobot o Better Stack.
 
-- **`/estado`**: página pública que dice si Din funciona: servidor (y desde cuándo), base de datos, si pey contesta, el último aviso de pey, el respaldo de pagos, la última copia de la base, qué parte de los pagos de las últimas 24 h llegó por aviso y qué parte por respaldo, y la latencia. No muestra datos de ningún negocio: ni montos ni cuántos pagos. Los datos en bruto están en `/api/estado`.
-- **`/healthz`**: responde `{"ok": true}` si el proceso contesta y la base abre (503 si no). No depende de pey: si pey se cae, Din sigue arriba y el respaldo trae los pagos al volver. Es el indicado para el healthcheck de Railway (`healthcheckPath` en `railway.json`) y para un monitor externo gratuito como UptimeRobot o Better Stack, que avisa por correo si Din deja de contestar.
-
-### Respaldos
+<details>
+<summary><b>Respaldos y cómo restaurar una copia</b></summary>
 
 Una vez al día el servidor copia la base a `/data/backups/bocina-AAAA-MM-DD.db` (fecha de `BUSINESS_TZ`), con la API de respaldo de SQLite: la copia es consistente aunque en ese momento lleguen pagos, y se verifica con `PRAGMA integrity_check`. Se guardan las 7 copias diarias más recientes y la más reciente de cada una de las 4 semanas anteriores (se puede volver hasta unas 5 semanas atrás). La copia del día se hace al arrancar si todavía no existe y luego se revisa cada hora.
 
@@ -265,7 +281,10 @@ curl -fsS -H "Authorization: Bearer $ADMIN_TOKEN" https://<tu-dominio>/api/admin
 
 Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por ejemplo con `railway ssh`) y sigue los mismos pasos.
 
-## API
+</details>
+
+<details>
+<summary><b>API</b></summary>
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -278,11 +297,14 @@ Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por
 | `POST` | `/api/account/bank` | Corregir la CLABE si Banxico la rechazó |
 | `POST` | `/api/account/store` | Cambiar el nombre del negocio (dueño; bloqueado en la demo) |
 | `POST` | `/api/devices/pair` · `/api/devices/claim` | La bocina pide un código · el dueño lo vincula |
+| `GET` | `/api/devices/pair` | La bocina pregunta si ya la vincularon; la primera vez que sí, recibe su cookie |
+| `POST` | `/api/devices/forget` | La bocina se desvincula a sí misma |
 | `POST` | `/api/fixed-qr` | Crea un QR fijo nuevo (dueño; bloqueado en la demo) |
 | `POST` | `/api/charges` | Crea un QR con monto |
 | `POST` | `/api/push` | Envía un cobro CoDi al celular del cliente |
 | `POST` | `/api/push/{id}/dismiss` | Quita de la lista un cobro al celular pendiente |
 | `POST` | `/api/links` | Crea un link de pago (tarjeta o CoDi) para mandar por WhatsApp |
+| `POST` | `/api/links/{id}/dismiss` | Quita de la lista un link de pago pendiente |
 | `GET` | `/api/payments` | Pagos, cobros al celular pendientes y totales de hoy y ayer |
 | `GET` | `/api/corte?fecha=AAAA-MM-DD` | Corte del día (dueño): totales, por hora, por tipo, comparaciones y qué revisar; sin fecha es hoy |
 | `GET` | `/api/corte.csv?fecha=AAAA-MM-DD` | Los pagos verificados del día para Excel |
@@ -290,15 +312,19 @@ Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por
 | `POST` | `/api/assistant` | Asistente: responde sobre las ventas o genera un cobro |
 | `POST` | `/api/tts` | Texto a voz |
 | `GET` | `/api/status` | Estado de la configuración |
+| `GET` | `/api/estado` | Estado del servicio (lo que muestra `/estado`) |
+| `GET` | `/healthz` | El proceso contesta y la base abre |
 | `GET` | `/api/latency` | Del webhook a que la bocina suena: mediana y p95 de 7 días (público, sin datos de negocios) |
 | `POST` | `/api/latency/heard` | La bocina reporta cuándo empezó a sonar un pago |
 | `GET` | `/api/time` | Hora del servidor en ms, para que las bocinas ajusten su reloj |
+| `POST` | `/api/dev/simulate/{id}` | Simula el pago de un cobro (solo con `ALLOW_SIMULATION=true`) |
+| `GET` | `/api/admin/merchants` | Lista los negocios (con `ADMIN_TOKEN`) |
+| `POST` | `/api/admin/merchants/link` | Liga una CLABE ya registrada en pey a un negocio (con `ADMIN_TOKEN`) |
 | `GET` · `POST` | `/api/admin/backups` | Lista las copias de la base · hace la de hoy si falta (con `ADMIN_TOKEN`) |
 | `GET` | `/api/admin/backups/latest` · `/api/admin/backups/{nombre}` | Baja una copia de la base (con `ADMIN_TOKEN`) |
 
-## Roadmap
+</details>
 
-- **Bocina física de bajo costo** (ESP32 + bocina + WiFi) conectada al mismo flujo de eventos.
-- **Enlace de pago** para compartir por WhatsApp, como respaldo cuando el cliente no tiene CoDi ligado a su número.
-- **Ajustes de la bocina desde la app:** voz y volumen guardados en el servidor, para controlar la bocina del mostrador desde el celular.
-- **Varios negocios:** alta con nombre y cuenta propios, en lugar de un solo negocio configurado por variables de entorno.
+## Estado del proyecto
+
+Din es un prototipo hecho para el Hackatón México 2026 de pey. Ya funciona en producción con pagos CoDi reales y lo seguimos puliendo con negocios de verdad.
