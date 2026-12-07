@@ -14,11 +14,11 @@ Construido sobre la API de [pey](https://docs.pey.mx) para el Hackatón México 
 
 ## Pruébalo en 30 segundos, con un pago real
 
-1. Abre el **[demo](https://web-production-e9e63f91.up.railway.app/demo)** en tu computadora y toca **"Toca para empezar"** para activar el sonido. No necesitas cuenta.
+1. Abre el **[demo](https://usadin.com/demo)** en tu computadora y toca **"Toca para empezar"** para activar el sonido. No necesitas cuenta.
 2. Escanea el QR de la bocina con la app de tu banco, en la sección **CoDi**, y paga **$0.01** (o cualquier monto).
 3. En segundos la bocina dice **"Recibiste un centavo"** y el celular del dueño imprime el comprobante con tu banco y la clave de rastreo.
 
-En el celular, el mismo `/demo` es más simple: escribe tu número para recibir un cobro de $0.01 en la app de tu banco, o genera un link de pago y ábrelo o compártelo por WhatsApp. Al pagar suena la campana de Din. El pago es real y llega a la cuenta del proyecto. También puedes abrir por separado la [app del dueño](https://web-production-e9e63f91.up.railway.app/app).
+En el celular, el mismo `/demo` es más simple: escribe tu número para recibir un cobro de $0.01 en la app de tu banco, o genera un link de pago y ábrelo o compártelo por WhatsApp. Al pagar suena la campana de Din. El pago es real y llega a la cuenta del proyecto. También puedes abrir por separado la [app del dueño](https://usadin.com/app).
 
 ---
 
@@ -90,7 +90,7 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - **El link de pago no desvía dinero.** pey no permite elegir la cuenta de depósito de un link, así que solo lo usan los negocios que cobran en la cuenta de la API key (la demo): a un negocio con CLABE propia nunca se le cobra en nuestra cuenta. El pago llega con `payment_link.status_updated` (y el respaldo lo revisa con `GET /payment-link/{id}`) y se registra la base más la propina, sin la comisión que paga el cliente. Necesita HTTPS (Railway o `PUBLIC_URL`).
 - **Demo aislada.** La demo entra con su propia cookie y no toca la sesión de tu negocio. El cobro al celular está limitado (3 por sesión, 30 al día, máximo $50) y no se puede cambiar el QR fijo.
 - **Datos seguros.** Copia diaria de la base, consistente aunque estén llegando pagos y verificada con `PRAGMA integrity_check`; el CSV del corte escapa las celdas que Excel ejecutaría como fórmula.
-- **Monitoreo público.** [`/estado`](https://web-production-e9e63f91.up.railway.app/estado) dice si Din funciona (servidor, base, pey, último aviso, respaldo, copias, latencia) sin mostrar datos de ningún negocio; `/healthz` es para monitores externos.
+- **Monitoreo público.** [`/estado`](https://usadin.com/estado) dice si Din funciona (servidor, base, pey, último aviso, respaldo, copias, latencia) sin mostrar datos de ningún negocio; `/healthz` es para monitores externos.
 
 ### Pruebas
 
