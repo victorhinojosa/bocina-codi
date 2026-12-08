@@ -396,7 +396,7 @@
         <span class="din lg"><img src="/static/logo-din.svg" alt="" />Din</span>
 
         <div id="loginView">
-          <h2>Entra a tu negocio</h2>
+          <h2>Entra a Din</h2>
           <p class="lead">Con tu celular y tu PIN de 6 dígitos.</p>
           <label class="lbl" for="loginPhone">Celular</label>
           <input class="input mono" id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="55 1234 5678" maxlength="16" />
@@ -404,7 +404,7 @@
           <input class="input pin" id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••••" />
           <div class="formerr" id="loginErr"></div>
           <button class="btn primary wide" id="loginBtn">Entrar</button>
-          <button class="linkish" id="toSignup">¿Tienes un negocio? Crea tu cuenta</button>
+          <button class="linkish" id="toSignup">¿Aún no tienes cuenta? Crea una</button>
           <div class="demo-cta" id="demoCta" hidden>
             <div class="box"><b>¿Solo quieres verla?</b>Entra a la cuenta demo: pagos reales con CoDi en una tiendita de verdad.</div>
             <button class="btn ghostblue wide" id="demoCtaBtn">Probar la demo</button>
@@ -416,8 +416,8 @@
           <div id="su1">
             <h2>Crea tu cuenta</h2>
             <p class="lead">Recibe pagos CoDi directo en tu cuenta de banco, sin comisiones de terminal.</p>
-            <label class="lbl" for="suBiz">Nombre de tu negocio <small>· lo ven tus clientes al pagar</small></label>
-            <input class="input" id="suBiz" maxlength="60" autocomplete="organization" placeholder="Abarrotes Doña Mari" />
+            <label class="lbl" for="suBiz">Nombre que verán al pagarte <small>· tu negocio o tu nombre</small></label>
+            <input class="input" id="suBiz" maxlength="60" autocomplete="off" placeholder="Tacos Lupita o Ana López" />
             <div class="row2">
               <div><label class="lbl" for="suFirst">Nombre(s)</label><input class="input" id="suFirst" maxlength="80" autocomplete="given-name" /></div>
               <div><label class="lbl" for="suLast">Apellidos</label><input class="input" id="suLast" maxlength="80" autocomplete="family-name" /></div>
@@ -431,7 +431,7 @@
           </div>
           <div id="su2" hidden>
             <div class="step-head"><button class="iconbtn" id="su2Back" aria-label="Regresar"><svg class="i"><use href="#i-back"/></svg></button><h2 style="margin:0">Tu acceso</h2></div>
-            <p class="lead">Con esto entras a tu negocio desde cualquier celular.</p>
+            <p class="lead">Con esto entras a Din desde cualquier celular.</p>
             <label class="lbl" for="suPhone">Tu celular</label>
             <input class="input mono" id="suPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="55 1234 5678" maxlength="16" />
             <label class="lbl" for="suPin">Crea un PIN de 6 dígitos</label>
@@ -562,8 +562,8 @@
       <div class="scroll">
         <div class="adv">
           <div class="card">
-            <h4>Nombre del negocio</h4>
-            <input class="input" id="storeName" maxlength="60" autocomplete="organization" placeholder="Nombre del negocio" />
+            <h4>Nombre que ven al pagarte</h4>
+            <input class="input" id="storeName" maxlength="60" autocomplete="off" placeholder="Tu negocio o tu nombre" />
             <div class="formerr" id="storeErr"></div>
             <button class="btn primary wide" id="saveStore" style="margin-top:10px" disabled>Guardar</button>
             <p class="small" id="storeNote">Así te ven en Din, en tu bocina y en los cobros nuevos. Tu QR impreso sigue funcionando igual.</p>
@@ -1453,7 +1453,7 @@
   });
   $("su1Btn").onclick = () => {
     const biz = $("suBiz").value.trim(), first = $("suFirst").value.trim(), last = $("suLast").value.trim(), c = clabeCheck(digits($("suClabe")).slice(0, 18));
-    $("su1Err").textContent = biz.length < 2 ? "Escribe el nombre de tu negocio." : !first || !last ? "Escribe tu nombre y apellidos." : !c.ok ? (c.bad ? c.msg : "La CLABE debe tener 18 dígitos.") : "";
+    $("su1Err").textContent = biz.length < 2 ? "Escribe el nombre que verán al pagarte." : !first || !last ? "Escribe tu nombre y apellidos." : !c.ok ? (c.bad ? c.msg : "La CLABE debe tener 18 dígitos.") : "";
     if (!$("su1Err").textContent) { suStep(2); setTimeout(() => $("suPhone").focus(), 50); }
   };
   $("su2Back").onclick = () => suStep(1);

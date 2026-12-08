@@ -47,7 +47,7 @@ async def signup(body: SignupIn, request: Request, response: Response) -> dict:
     if not first or not last:
         raise _err(422, "bad_name", "Escribe tu nombre y apellidos como aparecen en tu banco.")
     if len(biz) < 2:
-        raise _err(422, "bad_business", "Escribe el nombre de tu negocio.")
+        raise _err(422, "bad_business", "Escribe el nombre que verán al pagarte.")
     clabe = "".join(ch for ch in body.clabe if ch.isdigit())
     if problem := merchants.clabe_problem(clabe):
         raise _err(422, "bad_clabe", problem)
@@ -134,7 +134,7 @@ async def rename_store(body: StoreIn, v: Viewer = Depends(auth.owner)) -> dict:
     auth.forbid_demo(v, "Cambiar el nombre del negocio")
     name = _clean_name(body.name)[:60]
     if len(name) < 2:
-        raise _err(422, "bad_business", "Escribe el nombre de tu negocio.")
+        raise _err(422, "bad_business", "Escribe el nombre que verán al pagarte.")
     with connect() as conn:
         conn.execute("UPDATE merchants SET business_name=? WHERE id=?", (name, v.merchant_id))
         conn.execute("UPDATE stores SET name=? WHERE id=?", (name, v.store_id))
