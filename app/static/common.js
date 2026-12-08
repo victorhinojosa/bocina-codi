@@ -2,7 +2,7 @@
 (() => {
   // ---------- preferencias (mismo origen = compartidas entre pestañas) ----------
   const PREF_KEY = "bocina.prefs";
-  const DEFAULTS = { voiceMode: "elevenlabs", cajaSound: false, volume: 0.8 };
+  const DEFAULTS = { cajaSound: false, volume: 0.8 };
   function prefs() {
     try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREF_KEY) || "{}") }; } catch { return { ...DEFAULTS }; }
   }
@@ -200,15 +200,15 @@
 
   // Dice UN texto completo y resuelve cuando terminó de sonar.
   // `parts`: piezas de la voz pregenerada; si están todas, se usan (sin llamar a ElevenLabs).
+  // Siempre la voz natural (pregenerada o ElevenLabs); la del navegador queda solo de respaldo.
   async function sayNow(text, parts) {
-    const mode = prefs().voiceMode;
-    if (mode === "off" || volume() === 0) { await sleep(2200); return; } // sin voz, igual damos tiempo a ver la pantalla
+    if (volume() === 0) { await sleep(2200); return; } // sin voz, igual damos tiempo a ver la pantalla
     const guard = sleep(Math.max(6000, text.length * 150)); // por si el audio se atora, la cola no se congela
     const speak = (async () => {
-      if (mode === "elevenlabs" && Clips.has(parts)) {
+      if (Clips.has(parts)) {
         try { await Clips.play(parts); return; } catch (e) { console.warn("Voz pregenerada falló, uso respaldo:", e.message); }
       }
-      if (mode === "elevenlabs" && status.elevenlabs) {
+      if (status.elevenlabs) {
         try { await elevenSay(text); return; } catch (e) { console.warn("ElevenLabs falló, uso voz del navegador:", e.message); }
       }
       await browserSay(text);

@@ -34,6 +34,16 @@ def day_start(d: date) -> int:
     return int(datetime(d.year, d.month, d.day, tzinfo=timeutil.tz()).timestamp())
 
 
+def first_day(merchant_id: str) -> date:
+    """Desde qué día hay corte: el día en que se creó la cuenta, o el de su primer pago si es anterior
+    (la demo y una CLABE ligada a mano pueden traer pagos de antes). Nunca después de hoy."""
+    with connect() as conn:
+        created = conn.execute("SELECT created_at FROM merchants WHERE id=?", (merchant_id,)).fetchone()
+        first_paid = conn.execute("SELECT MIN(paid_at) FROM payments WHERE merchant_id=?", (merchant_id,)).fetchone()[0]
+    stamps = [t for t in ((created["created_at"] if created else None), first_paid) if t]
+    return min([timeutil.local(min(stamps)).date(), today()]) if stamps else today()
+
+
 def day_label(d: date) -> str:
     """'hoy', 'ayer' o 'sábado 28 de noviembre'."""
     t = today()
@@ -113,6 +123,7 @@ def corte(merchant_id: str, d: date) -> dict:
         "date": d.isoformat(),
         "label": day_label(d),
         "isToday": is_today,
+        "firstDay": first_day(merchant_id).isoformat(),
         "total": total,
         "count": count,
         "average": round(total / count, 2) if count else 0,

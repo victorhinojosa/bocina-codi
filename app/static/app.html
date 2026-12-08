@@ -632,20 +632,17 @@
         <div class="it"><span class="ic"><svg class="i"><use href="#i-bank"/></svg></span><span class="mid">Cuenta de depósito<div class="s" id="depAcc">Tu cuenta pey</div></span></div>
       </div>
       <div class="menu" id="spkMenu">
-        <button class="it" id="spkToggle" aria-expanded="false"><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span><span class="mid">Bocina<div class="s" id="spkState">Conectando…</div></span><svg class="i end chev"><use href="#i-chev"/></svg></button>
+        <button class="it" id="spkToggle" aria-expanded="false"><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span><span class="mid">Sonido<div class="s" id="spkState"></div></span><svg class="i end chev"><use href="#i-chev"/></svg></button>
         <div class="fold" id="spkFold"><div class="fold-in">
-          <label class="it sub"><span class="mid">Sonido al recibir un pago<div class="s">Un "ka-ching" en este celular con cada pago</div></span><input type="checkbox" class="switch" id="notifySound" /></label>
-          <label class="it sub"><span class="mid">Decir el monto en voz alta<div class="s">Escucha los pagos aunque no estés en el mostrador</div></span><input type="checkbox" class="switch" id="cajaSound" /></label>
-          <div class="it sub"><span class="mid">Voz en el celular</span>
-            <select id="voiceMode"><option value="elevenlabs">Natural</option><option value="browser">Del teléfono</option></select></div>
+          <label class="it sub"><span class="mid">Sonido al recibir un pago<div class="s">Un "ka-ching" con cada pago, mientras Din esté abierto</div></span><input type="checkbox" class="switch" id="notifySound" /></label>
+          <label class="it sub"><span class="mid">Decir el monto en voz alta<div class="s">"Recibiste 85 pesos", sin tener que ver la pantalla</div></span><input type="checkbox" class="switch" id="cajaSound" /></label>
           <button class="it sub" id="testVoice"><span class="mid" style="color:var(--brand)">Probar voz</span><svg class="i end" style="color:var(--brand)"><use href="#i-play"/></svg></button>
-          <button class="it sub" id="linkSpk"><span class="mid">Vincular una bocina<div class="s">Escribe el código que muestra la bocina del mostrador</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
-          <a class="it sub" href="/bocina" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="mid">Abrir la bocina en este navegador<div class="s">Entra con tu misma sesión</div></span><svg class="i end"><use href="#i-chev"/></svg></a>
         </div></div>
+        <button class="it" id="linkSpk"><span class="ic"><svg class="i"><use href="#i-link"/></svg></span><span class="mid">Vincular una bocina<div class="s">Escribe el código que muestra la bocina</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
       </div>
       <div class="menu">
         <button class="it" id="openCorte"><span class="ic"><svg class="i"><use href="#i-receipt"/></svg></span><span class="mid">Corte del día<div class="s">Cuánto entró, cómo y a qué hora</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
-        <button class="it" id="openSettings"><span class="ic"><svg class="i"><use href="#i-sliders"/></svg></span><span class="mid">Ajustes<div class="s">Nombre del negocio</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
+        <button class="it" id="openSettings"><span class="ic"><svg class="i"><use href="#i-sliders"/></svg></span><span class="mid">Ajustes<div class="s">Nombre que ven al pagarte</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
       </div>
       <button class="linkbtn" id="logoutBtn">Cerrar sesión</button>
     </div>
@@ -832,7 +829,7 @@
     const pendHtml = pend.length ? `<div class="day"><span>Pendientes</span><span>${pend.length}</span></div><div class="group">${pend.map(pendingRow).join("")}</div>` : "";
     if (!payments.length && pendHtml) { $("list").innerHTML = pendHtml; return; }
     if (!payments.length) {
-      $("list").innerHTML = `<div class="empty"><b>Tus pagos aparecerán aquí</b>Cuando un cliente pague con CoDi, lo verás al instante y la bocina lo anunciará.</div>`;
+      $("list").innerHTML = `<div class="empty"><b>Tus pagos aparecerán aquí</b>Cuando alguien te pague con CoDi, lo verás aquí al instante y sonará tu celular. Deja Din abierto para escuchar cada pago.</div>`;
       return;
     }
     if (!items.length) { $("list").innerHTML = `<div class="empty"><b>Sin resultados</b>Presiona enviar para preguntarle a Din.</div>`; return; }
@@ -1208,23 +1205,38 @@
     } catch (e) { if (e?.name !== "AbortError") toast("No se pudo compartir: " + (e?.message || e)); }
   };
 
-  // ---------- perfil: bocina y voz ----------
+  // ---------- perfil: sonido ----------
   function syncSpeaker() {
     const st = Bocina.status || {};
     const ok = connected && st.pey !== false && st.webhookSecret !== false;
-    $("spkState").innerHTML = ok ? `<span class="st"><i></i>Conectada · escuchando pagos</span>`
-      : !connected ? `<span class="st bad"><i></i>Sin conexión con el servidor</span>` : `<span class="st warn"><i></i>Falta configurar pey</span>`;
+    syncSound();
     $("conn").className = "dot" + (ok ? "" : " off");
-    $("conn").lastElementChild.textContent = ok ? "Bocina conectada" : connected ? "Falta configurar" : "Sin conexión";
+    $("conn").lastElementChild.textContent = ok ? "En vivo" : connected ? "Falta configurar" : "Sin conexión";
   }
   $("spkToggle").onclick = () => {
     const open = !$("spkFold").classList.contains("open");
     $("spkFold").classList.toggle("open", open);
     $("spkToggle").setAttribute("aria-expanded", String(open));
   };
-  $("voiceMode").onchange = (e) => setPref("voiceMode", e.target.value);
-  $("cajaSound").onchange = (e) => setPref("cajaSound", e.target.checked);
-  $("notifySound").onchange = (e) => { setPref("notifySound", e.target.checked); if (e.target.checked) Bocina.chime(); };
+  function syncSound() {
+    const p = prefs(), ding = p.notifySound !== false;
+    $("spkState").textContent = p.cajaSound ? "Ka-ching y monto en voz alta" : ding ? "Ka-ching con cada pago" : "Sin sonido";
+    keepAwake();
+  }
+  $("cajaSound").onchange = (e) => { setPref("cajaSound", e.target.checked); syncSound(); };
+  $("notifySound").onchange = (e) => { setPref("notifySound", e.target.checked); syncSound(); if (e.target.checked) Bocina.chime(); };
+
+  // Din suena solo mientras está abierto (todavía no hay notificaciones push): con algún sonido prendido,
+  // se le pide al teléfono no apagar la pantalla mientras Din esté al frente. El sistema la suelta solo al salir.
+  let wake = null;
+  async function keepAwake() {
+    const p = prefs();
+    const want = started && !EMBED && document.visibilityState === "visible" && (p.notifySound !== false || !!p.cajaSound);
+    if (!want) { if (wake) { wake.release().catch(() => {}); wake = null; } return; }
+    if (wake || !navigator.wakeLock) return;
+    try { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } catch {}
+  }
+  document.addEventListener("visibilitychange", keepAwake);
   $("testVoice").onclick = () => Voice.enqueue({ text: "Recibiste 100 pesos", parts: ["recibiste", "h100", "pesos_fin"], chime: true });
 
   // ---------- ajustes (solo el dueño con sesión llega aquí) ----------
@@ -1265,7 +1277,7 @@
     const sel = corteHour != null ? c.hours[corteHour] : null;
     $("corteBody").innerHTML = `
       <div class="ct-day">
-        <button class="iconbtn" id="ctPrev" aria-label="Día anterior"><svg class="i"><use href="#i-back"/></svg></button>
+        <button class="iconbtn" id="ctPrev" aria-label="Día anterior" ${c.date <= c.firstDay ? "disabled" : ""}><svg class="i"><use href="#i-back"/></svg></button>
         <span class="lbl">${esc(c.label)}</span>
         <button class="iconbtn" id="ctNext" aria-label="Día siguiente" ${c.isToday ? "disabled" : ""}><svg class="i"><use href="#i-chev"/></svg></button>
       </div>
@@ -1293,7 +1305,7 @@
         <button class="btn ghostblue" id="ctSpeak">${ICON("speaker")}Escuchar</button>
         <a class="btn" id="ctCsv" href="/api/corte.csv?fecha=${c.date}${demoQ()}" download>${ICON("receipt")}Excel (CSV)</a>
       </div>`;
-    $("ctPrev").onclick = () => loadCorte(shiftDay(c.date, -1));
+    $("ctPrev").onclick = () => c.date > c.firstDay && loadCorte(shiftDay(c.date, -1));
     $("ctNext").onclick = () => !c.isToday && loadCorte(shiftDay(c.date, 1));
     $("ctSpeak").onclick = () => { Bocina.unlockAudio(); Voice.enqueue({ text: c.speech }); };
     $("corteBody").querySelectorAll(".bars button").forEach((b) => {
@@ -1346,8 +1358,7 @@
     const st = await Bocina.loadStatus();
     $("simCard").style.display = st.allowSimulation ? "" : "none";
     const p = prefs();
-    if (p.voiceMode === "off") setPref("voiceMode", "elevenlabs");   // "Silencio" ya no existe: para no sonar, se apaga el interruptor
-    $("voiceMode").value = prefs().voiceMode; $("cajaSound").checked = !!p.cajaSound; $("notifySound").checked = p.notifySound !== false;
+    $("cajaSound").checked = !!p.cajaSound; $("notifySound").checked = p.notifySound !== false;
     $("payLinkBtn").hidden = !me?.merchant?.linksEnabled;
     renderIdentity(); syncSpeaker();
   }
@@ -1528,7 +1539,7 @@
     clearInterval(actTimer); show("auth", false); show("activating", false);
     if (started) { loadFixed(); return; }
     started = true;
-    renderAmount(); renderList(); connectLive();
+    renderAmount(); renderList(); connectLive(); keepAwake();
     loadFixed().then(initSettings);
   }
   Bocina.loadStatus().then(() => { renderDemo(); boot(); });

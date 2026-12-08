@@ -45,8 +45,9 @@ async def list_payments(limit: int = 50, days: int = 1, v: Viewer = Depends(auth
     return payments.today_summary(v.merchant_id, min(limit, 500), min(days, 90))
 
 
-def _corte_day(fecha: str | None) -> date:
-    """AAAA-MM-DD en la zona del negocio; vacío = hoy. Nada del futuro ni de hace más de un año."""
+def _corte_day(fecha: str | None, merchant_id: str) -> date:
+    """AAAA-MM-DD en la zona del negocio; vacío = hoy. Nada del futuro, de hace más de un año
+    ni de antes de que existiera la cuenta (antes no hay nada que contar)."""
     today = corte.today()
     if not fecha:
         return today
@@ -56,18 +57,20 @@ def _corte_day(fecha: str | None) -> date:
         raise HTTPException(422, {"code": "bad_date", "message": "La fecha va como AAAA-MM-DD."})
     if d > today or d < today - timedelta(days=366):
         raise HTTPException(422, {"code": "bad_date", "message": "Elige un día del último año, hasta hoy."})
+    if d < corte.first_day(merchant_id):
+        raise HTTPException(422, {"code": "before_account", "message": "Tu corte empieza el día que creaste tu cuenta."})
     return d
 
 
 @router.get("/api/corte")
 async def corte_del_dia(fecha: str | None = None, v: Viewer = Depends(auth.owner)) -> dict:
     """Corte del día: total, por tipo de cobro, por hora, comparación con ayer y la semana pasada, y qué revisar."""
-    return corte.corte(v.merchant_id, _corte_day(fecha))
+    return corte.corte(v.merchant_id, _corte_day(fecha, v.merchant_id))
 
 
 @router.get("/api/corte.csv")
 async def corte_csv(fecha: str | None = None, v: Viewer = Depends(auth.owner)) -> Response:
-    d = _corte_day(fecha)
+    d = _corte_day(fecha, v.merchant_id)
     return Response(corte.csv_text(v.merchant_id, d), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="corte-din-{d.isoformat()}.csv"',
                              "Cache-Control": "no-store"})

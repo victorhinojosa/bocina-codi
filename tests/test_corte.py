@@ -129,6 +129,21 @@ def test_bad_dates(client, day, fecha):
     assert r.status_code == 422 and r.json()["detail"]["code"] == "bad_date"
 
 
+def test_corte_starts_the_day_the_account_was_created(client, day):
+    first = corte.first_day(demo_ids()[0])
+    assert get(client)["firstDay"] == first.isoformat()
+    before = (first - timedelta(days=1)).isoformat()
+    for path in ("/api/corte", "/api/corte.csv"):
+        r = client.get(path, params={"fecha": before})
+        assert r.status_code == 422 and r.json()["detail"]["code"] == "before_account"
+
+
+def test_an_older_payment_moves_the_first_day_back(client, day):
+    pay("OLD", 40, at(20, "12:00"))  # la demo o una CLABE ligada a mano pueden traer pagos de antes de la cuenta
+    c = get(client, (corte.today() - timedelta(days=20)).isoformat())
+    assert c["firstDay"] == c["date"] and c["total"] == 40
+
+
 def test_needs_the_owner(anon):
     assert anon.get("/api/corte").status_code == 401
     assert anon.get("/api/corte.csv").status_code == 401

@@ -104,15 +104,15 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - QR fijo del negocio, sin expiración: el cliente pone el monto al pagar.
 - Anuncio por voz de cada pago, con fila, y registro en vivo de los pagos verificados por pey; avisa en voz si se pierde la conexión.
 - Bocina 3D interactiva: botones de volumen y repetir el último pago (también con teclado: ↑ ↓ y U); el LED indica el estado. En dispositivos sin WebGL o sin GPU se muestra en plano y sigue anunciando.
-- Se vincula a la tienda con un código de 6 dígitos que el dueño escribe en su App (Perfil → Bocina → Vincular una bocina).
+- Se vincula a la tienda con un código de 6 dígitos que el dueño escribe en su App (Perfil → Vincular una bocina).
 
 **App del dueño (`/app`)**
 - Total de hoy (y de ayer) y movimientos de los últimos 30 días agrupados por día, en tiempo real; cada movimiento muestra el banco y los últimos 4 dígitos de la cuenta de quien pagó.
 - "Cobrar": QR fijo, QR con monto exacto, cobro al celular (queda pendiente con cuenta regresiva; si vence o falla, se reenvía o se genera un QR con el mismo monto) y link de pago.
 - Comprobante de "Pago recibido" con el monto en letra, el banco de origen y la clave de rastreo.
-- Corte del día (toca la tarjeta de Hoy): total y ticket promedio, comparación con ayer y con el mismo día de la semana pasada (si es hoy, hasta esta misma hora), pagos por hora, cuánto entró por cada tipo de cobro y qué revisar: pagos con otro monto, ventas pagadas dos veces, cobros sin pagar y pagos que trajo el respaldo. Se escucha en voz, se comparte por WhatsApp y se baja para Excel. Cualquier día del último año.
+- Corte del día (toca la tarjeta de Hoy): total y ticket promedio, comparación con ayer y con el mismo día de la semana pasada (si es hoy, hasta esta misma hora), pagos por hora, cuánto entró por cada tipo de cobro y qué revisar: pagos con otro monto, ventas pagadas dos veces, cobros sin pagar y pagos que trajo el respaldo. Se escucha en voz, se comparte por WhatsApp y se baja para Excel. Cualquier día desde que se creó la cuenta (hasta un año atrás).
 - Búsqueda de pagos y asistente por texto o voz en la misma barra.
-- Sonido de pago ("ka-ching") también en el celular del dueño; se puede apagar en Perfil → Bocina.
+- Sonido en el celular con cada pago: un "ka-ching" y, si se activa, el monto en voz alta ("Recibiste 85 pesos"); se ajusta en Perfil → Sonido. Suena mientras Din está abierto, así que la App pide al teléfono no apagar la pantalla mientras haya algún sonido prendido.
 - Perfil con Mi QR para compartir como imagen, cuenta de depósito, cambio de nombre del negocio (sin crear otro QR: el impreso sigue funcionando) y ajustes de sonido.
 - Registro con CLABE validada al escribirla (con el nombre del banco), entrada con celular y PIN, y pantalla de activación mientras Banxico da de alta la CLABE.
 - Instalable como app (PWA).
