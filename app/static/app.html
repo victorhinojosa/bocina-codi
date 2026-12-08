@@ -464,7 +464,7 @@
       <div class="scroll" id="homeScroll">
         <label class="search">
           <svg class="i"><use href="#i-search"/></svg>
-          <input id="q" placeholder="Busca un pago o pregúntale a Din" autocomplete="off" enterkeyhint="send" />
+          <input id="q" placeholder="Busca un pago o pregúntale a Din" aria-label="Busca un pago, pregúntale a Din o cobra con tu voz" autocomplete="off" enterkeyhint="send" />
           <button class="mic" id="micBtn" aria-label="Preguntar por voz"><svg class="i"><use href="#i-mic"/></svg></button>
         </label>
         <div id="answer"></div>
@@ -836,6 +836,16 @@
   // ---------- buscar / preguntarle a pey ----------
   $("q").addEventListener("input", renderList);
   $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { const t = e.target.value.trim(); if (t) ask(t); } });
+  // Ejemplos que rotan en la barra vacía: enseñan que también se pregunta y se cobra (escrito o con el micrófono).
+  // Se queda quieta mientras escribes, con la app en segundo plano o si el teléfono pide menos animación.
+  const EXAMPLES = ["Busca un pago o pregúntale a Din", "¿Cuánto vendí hoy?", "Cóbrale 90 de dos tortas"];
+  let exampleAt = 0;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {
+    const q = $("q");
+    if (q.value || document.activeElement === q || document.visibilityState !== "visible") return;
+    exampleAt = (exampleAt + 1) % EXAMPLES.length;
+    q.placeholder = EXAMPLES[exampleAt];
+  }, 3500);
   function showAnswer(q, a) {
     $("answer").innerHTML = `<div class="answer"><button class="iconbtn x" aria-label="Cerrar">${ICON("x")}</button>
       <div class="q">"${esc(q)}"</div><div class="a"><span class="pl">Din</span>${esc(a)}</div></div>`;
