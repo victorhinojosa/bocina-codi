@@ -82,6 +82,9 @@
   /* ---------- inicio ---------- */
   .avatar { width: 38px; height: 38px; border-radius: var(--radius-full); background: var(--brand-tint); color: var(--brand); display: grid; place-items: center;
     font-weight: 700; font-size: 14px; border: 0; letter-spacing: .02em; }
+  .topbar .avatar .i { width: 20px; height: 20px; }
+  .topbar .sound { width: 38px; height: 38px; background: var(--brand-tint); color: var(--brand); }
+  .topbar .sound.off { background: var(--line); color: var(--ink-muted); }
   .search { margin: 4px var(--space-4) 0; display: flex; align-items: center; gap: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-full); padding: 4px 4px 4px 14px; color: var(--ink-muted); }
   .search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 15px; font-weight: 500; padding: 8px 0; background: transparent; color: var(--ink); min-width: 0; }
   .search input::placeholder { color: var(--ink-muted); }
@@ -160,10 +163,6 @@
 
   /* ---------- tarjeta del QR (cobrar y mi QR) ---------- */
   .qrwrap { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0 22px 22px; }
-  .who { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; }
-  .who .avatar { width: 56px; height: 56px; font-size: 19px; }
-  .who .name { font-size: 17px; line-height: 24px; font-weight: 700; display: flex; align-items: center; gap: 6px; text-align: center; }
-  .who .name svg { color: var(--brand); width: 18px; height: 18px; }
   .frame { width: 100%; border-radius: var(--radius-xl); padding: 14px; background: var(--brand); }
   .frame .inner { background: var(--surface); border-radius: var(--radius-lg); padding: 16px 16px 14px; display: flex; flex-direction: column; align-items: center; }
   .frame .card-din { margin-bottom: 10px; }
@@ -173,7 +172,13 @@
   .frame .cpt { font-size: 13px; color: var(--ink-muted); margin-bottom: 4px; }
   .frame .qr { width: 100%; max-width: 236px; aspect-ratio: 1; }
   .frame .qr svg { width: 100%; height: 100%; display: block; }
-  .frame .id { margin-top: 6px; font-size: 13px; color: var(--ink-muted); }
+  /* Compartir: ícono en la franja azul, abajo a la derecha (solo en el QR sin monto) */
+  .frame { position: relative; }
+  .frame.shareable { padding-bottom: 50px; }
+  .frame .share { display: none; position: absolute; right: 9px; bottom: 9px; width: 32px; height: 32px; border: 0; border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--surface) 18%, transparent); color: var(--surface); place-items: center; }
+  .frame.shareable .share { display: grid; }
+  .frame .share:active { background: color-mix(in srgb, var(--surface) 32%, transparent); }
   .hint { margin-top: 14px; font-size: 13px; color: var(--ink-muted); text-align: center; line-height: 1.45; font-weight: 500; }
   .waiting { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; color: var(--pending); font-weight: 600; font-size: 14px; background: var(--pending-bg); padding: 8px 14px; border-radius: var(--radius-full); }
   .waiting.expired { color: var(--expired); background: var(--expired-bg); }
@@ -254,14 +259,6 @@
   .menu .it .mid { flex: 1; min-width: 0; }
   .menu .it .s { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); margin-top: 2px; }
   .menu .it .end { color: var(--ink-muted); }
-  .menu .it.sub { padding-left: 60px; background: var(--bg); }
-  .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
-  .fold.open { grid-template-rows: 1fr; }
-  .fold-in { min-height: 0; overflow: hidden; }
-  .fold.open .fold-in { border-top: 1px solid var(--line); }
-  .menu .it[aria-expanded="false"] { border-bottom: 0; }
-  .menu .it .chev { transition: transform .2s; }
-  .menu .it[aria-expanded="true"] .chev { transform: rotate(90deg); }
   .menu .it select { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 6px 8px; font: inherit; font-size: 13px; background: var(--surface); color: var(--ink); }
   .st { display: inline-flex; align-items: center; gap: 6px; }
   .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); flex-shrink: 0; }
@@ -370,7 +367,7 @@
 <div class="side">
   <span class="din lg on-dark"><img src="/static/logo-din-white.svg" alt="" />Din</span>
   <h1>Cobra con CoDi desde tu celular.</h1>
-  <p>Ve cada pago al instante con el banco de quien te pagó, genera un QR con monto o envía el cobro directo al celular de tu cliente. Y si tienes la bocina, también te lo dice en voz alta.</p>
+  <p>Ve cada pago al instante, con el banco de quien te pagó. Cobra con tu QR, con un QR con monto o mandando el cobro directo a su celular.</p>
   <div class="open" id="openBox">
     <img id="openQr" alt="QR para abrir la app" />
     <span>Escanea para abrir esta app en tu celular.</span>
@@ -460,9 +457,9 @@
     <!-- ================= INICIO ================= -->
     <section class="screen" id="home">
       <div class="topbar">
-        <button class="avatar" id="avatarBtn" aria-label="Tu perfil">MT</button>
+        <button class="avatar" id="avatarBtn" aria-label="Tu cuenta"><svg class="i"><use href="#i-user"/></svg></button>
         <span class="din"><img src="/static/logo-din.svg" alt="" />Din</span>
-        <span style="width:38px"></span>
+        <button class="iconbtn sound" id="soundBtn" aria-label="Sonido"><svg class="i"><use id="soundIcon" href="#i-vol-1"/></svg></button>
       </div>
       <div class="scroll" id="homeScroll">
         <label class="search">
@@ -490,7 +487,7 @@
         <span style="width:40px"></span>
       </div>
       <div class="qrwrap">
-        <div class="frame">
+        <div class="frame" id="chargeFrame">
           <div class="inner">
             <span class="din card-din"><img src="/static/logo-din.svg" alt="" />Din</span>
             <div class="biz" id="chargeBiz"></div>
@@ -498,6 +495,7 @@
             <div class="qr" id="chargeQr"></div>
             <img class="card-pey" src="/static/pey-codi.svg" alt="pey × CoDi" />
           </div>
+          <button class="share" id="shareQr" aria-label="Compartir tu QR como imagen"><svg class="i"><use href="#i-share"/></svg></button>
         </div>
         <div class="hint">Escanea con la app de tu banco<br/>en la sección <b>CoDi</b></div>
         <div class="waiting" id="waiting"><i></i><span id="waitTxt">Esperando pago…</span></div>
@@ -513,33 +511,6 @@
         <span style="width:40px"></span>
       </div>
       <div class="scroll"><div class="ticketwrap" id="ticket"></div></div>
-    </section>
-
-    <!-- ================= MI QR (para compartir) ================= -->
-    <section class="screen layer white" id="myqr">
-      <div class="topbar">
-        <button class="iconbtn" data-close aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>
-        <span class="ttl">Mi QR</span>
-        <span style="width:40px"></span>
-      </div>
-      <div class="qrwrap">
-        <div class="who">
-          <div class="avatar" data-initials>MT</div>
-          <div class="name"><span data-biz></span><svg class="i"><use href="#i-verified"/></svg></div>
-        </div>
-        <div class="frame">
-          <div class="inner">
-            <span class="din card-din"><img src="/static/logo-din.svg" alt="" />Din</span>
-            <div class="qr" id="myQrSvg"></div>
-            <div class="id" id="myQrId"></div>
-            <img class="card-pey" src="/static/pey-codi.svg" alt="pey × CoDi" />
-          </div>
-        </div>
-        <div class="hint">Escanea con la app de cualquier banco en CoDi</div>
-        <div class="actions">
-          <button class="btn primary" id="shareQr"><svg class="i"><use href="#i-share"/></svg>Compartir QR</button>
-        </div>
-      </div>
     </section>
 
     <!-- ================= CORTE DEL DÍA ================= -->
@@ -584,8 +555,8 @@
     <div class="sheet" id="amountSheet">
       <div class="grip"></div>
       <div id="amountStep">
-      <h3>Agregar monto</h3>
-      <div class="small" style="margin:0">Elige cómo cobrarle a tu cliente.</div>
+      <h3>Cobrar un monto exacto</h3>
+      <div class="small" style="margin:0">Elige cómo cobrar.</div>
       <div class="amount tabular" id="amountView"><small>$</small>0</div>
       <input class="input" id="concept" maxlength="100" placeholder="Concepto (opcional)" />
       <div class="keypad" id="keypad">
@@ -603,7 +574,7 @@
       <div id="phoneStep" style="display:none">
         <div class="step-head"><button class="iconbtn" id="phoneBack" aria-label="Regresar"><svg class="i"><use href="#i-back"/></svg></button><h3 style="margin:0">Enviar al celular</h3></div>
         <div class="sum"><b class="tabular" id="pushSumAmt">$0.00</b><span id="pushSumCpt"></span></div>
-        <label class="small" for="phone" style="display:block;margin:0 0 6px">Celular de tu cliente</label>
+        <label class="small" for="phone" style="display:block;margin:0 0 6px">Celular de quien te paga</label>
         <input class="input phone-in" id="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="5512345678" maxlength="16" />
         <p class="small" style="margin:8px 0 0">Le llegará el cobro en la app de su banco. Te avisamos cuando pague.</p>
         <div id="pushErr"></div>
@@ -628,16 +599,9 @@
         <div><div class="n"><span data-biz></span><span class="demo-badge" id="demoBadge" hidden>Demo</span></div><div class="v"><svg class="i"><use href="#i-verified"/></svg><span id="ownerName">Cuenta verificada</span></div></div>
       </div>
       <div class="menu">
-        <button class="it" id="openMyQr"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span><span class="mid">Mi QR<div class="s">Compártelo con tus clientes</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
         <div class="it"><span class="ic"><svg class="i"><use href="#i-bank"/></svg></span><span class="mid">Cuenta de depósito<div class="s" id="depAcc">Tu cuenta pey</div></span></div>
       </div>
       <div class="menu" id="spkMenu">
-        <button class="it" id="spkToggle" aria-expanded="false"><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span><span class="mid">Sonido<div class="s" id="spkState"></div></span><svg class="i end chev"><use href="#i-chev"/></svg></button>
-        <div class="fold" id="spkFold"><div class="fold-in">
-          <label class="it sub"><span class="mid">Sonido al recibir un pago<div class="s">Un "ka-ching" con cada pago, mientras Din esté abierto</div></span><input type="checkbox" class="switch" id="notifySound" /></label>
-          <label class="it sub"><span class="mid">Decir el monto en voz alta<div class="s">"Recibiste 85 pesos", sin tener que ver la pantalla</div></span><input type="checkbox" class="switch" id="cajaSound" /></label>
-          <button class="it sub" id="testVoice"><span class="mid" style="color:var(--brand)">Probar voz</span><svg class="i end" style="color:var(--brand)"><use href="#i-play"/></svg></button>
-        </div></div>
         <button class="it" id="linkSpk"><span class="ic"><svg class="i"><use href="#i-link"/></svg></span><span class="mid">Vincular una bocina<div class="s">Escribe el código que muestra la bocina</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
       </div>
       <div class="menu">
@@ -645,6 +609,16 @@
         <button class="it" id="openSettings"><span class="ic"><svg class="i"><use href="#i-sliders"/></svg></span><span class="mid">Ajustes<div class="s">Nombre que ven al pagarte</div></span><svg class="i end"><use href="#i-chev"/></svg></button>
       </div>
       <button class="linkbtn" id="logoutBtn">Cerrar sesión</button>
+    </div>
+
+    <div class="sheet" id="soundSheet">
+      <div class="grip"></div>
+      <h3 style="margin-bottom:12px">Sonido</h3>
+      <div class="menu">
+        <label class="it"><span class="mid">Sonido al recibir un pago<div class="s">Un "ka-ching" con cada pago, mientras Din esté abierto</div></span><input type="checkbox" class="switch" id="notifySound" /></label>
+        <label class="it"><span class="mid">Decir el monto en voz alta<div class="s">"Recibiste 85 pesos", sin tener que ver la pantalla</div></span><input type="checkbox" class="switch" id="cajaSound" /></label>
+        <button class="it" id="testVoice"><span class="mid" style="color:var(--brand)">Probar voz</span><svg class="i end" style="color:var(--brand)"><use href="#i-play"/></svg></button>
+      </div>
     </div>
 
     <div class="sheet" id="linkSheet">
@@ -676,6 +650,10 @@
   <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol>
   <symbol id="i-speaker" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 6h.01"/><circle cx="12" cy="14" r="4"/><path d="M12 14h.01"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-vol-x" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+  <symbol id="i-vol-1" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></symbol>
+  <symbol id="i-vol-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3 20 12 6 21Z"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
@@ -775,12 +753,10 @@
 
   function renderIdentity() {
     const n = bizName(), ini = initials(n);
-    $("avatarBtn").textContent = ini;
     document.querySelectorAll("[data-initials]").forEach((e) => (e.textContent = ini));
     document.querySelectorAll("[data-biz]").forEach((e) => (e.textContent = n));
     const acc = depAcc();
     $("depAcc").textContent = acc || "Tu cuenta pey";
-    $("myQrId").textContent = acc || "Cobros CoDi con pey";
     $("demoBadge").hidden = !me?.merchant?.isDemo;
     if (me?.user) $("ownerName").textContent = `${me.user.firstName} ${me.user.lastName} · ···· ${me.user.phone4}`;
   }
@@ -902,12 +878,13 @@
     const isFixed = what.kind === "fixed";
     $("chargeTitle").textContent = isFixed ? "Cobrar" : "Cobro con monto";
     $("chargeBiz").textContent = bizName();
-    $("chargeAmt").innerHTML = isFixed ? `<div class="cpt">Tu cliente escribe el monto en su banco</div>`
+    $("chargeAmt").innerHTML = isFixed ? `<div class="cpt">Quien te paga escribe el monto en su banco</div>`
       : `<div class="amt tabular">${money(what.amount)}</div><div class="cpt">${esc(what.concept)}</div>`;
     $("chargeQr").innerHTML = svgFix(isFixed ? fixed.qrSvg : what.qrSvg);
+    $("chargeFrame").classList.toggle("shareable", isFixed);
     $("waiting").className = "waiting"; $("waitTxt").textContent = "Esperando pago…";
     $("chargeActions").innerHTML = isFixed
-      ? `<button class="btn primary" id="addAmount" style="flex:1">${ICON("receipt")}Agregar monto</button>`
+      ? `<button class="btn primary" id="addAmount" style="flex:1">${ICON("receipt")}Cobrar un monto exacto</button>`
       : `<button class="btn" id="useFixed">${ICON("qr")}Usar QR sin monto</button>`;
     if (isFixed) $("addAmount").onclick = () => { amountStr = ""; renderAmount(); showAmountStep(); openSheet("amountSheet"); };
     else $("useFixed").onclick = () => showCharge({ kind: "fixed" });
@@ -1036,7 +1013,7 @@
       <div class="pend-amt tabular">${money(x.amount)}</div>
       <div class="pend-sub">${x.concept ? esc(x.concept) + " · " : ""}Tarjeta o CoDi</div>
       <div class="linkbox">${ICON("link")}<span>${esc(x.url)}</span></div>
-      <p class="small" style="margin:6px 0 0">Mándaselo a tu cliente. Te avisamos aquí, con sonido, en cuanto pague.</p>
+      <p class="small" style="margin:6px 0 0">Mándaselo a quien te va a pagar. Te avisamos aquí, con sonido, en cuanto pague.</p>
       <div class="stack">
         <a class="btn wa" id="plWa" href="https://wa.me/?text=${encodeURIComponent(linkText(x))}" target="_blank" rel="noopener" style="text-decoration:none">Mandar por WhatsApp</a>
         <div style="display:flex;gap:8px">
@@ -1084,7 +1061,7 @@
       <div class="pend-sub">${x.concept ? esc(x.concept) + " · " : ""}${esc(x.phone || "")}</div>
       <div class="pend-state"><span class="waiting ${live ? "" : "expired"}"><i></i><span id="pendLeft">${live ? "Esperando pago · vence en " + mmss(left) : "El cobro venció"}</span></span></div>
       ${live && waited >= 45 ? `<div class="alert info">¿No le llegó? Algunos bancos piden activar CoDi con el número del cliente. Si está cerca, genera un QR; si no, reenvía el cobro.</div>` : ""}
-      ${!live ? `<div class="alert info">Tu cliente ya no puede pagar este cobro. Reenvíalo o, si está cerca, genera un QR.</div>` : ""}
+      ${!live ? `<div class="alert info">Este cobro ya no se puede pagar. Reenvíalo o, si está cerca, genera un QR.</div>` : ""}
       <div class="stack">
         <div style="display:flex;gap:8px">
           <button class="btn ghostblue" id="pendResend">${ICON("phone")}Reenviar</button>
@@ -1147,7 +1124,7 @@
         <div class="row"><span>Depositado en</span><span>${esc(depAcc() || "Tu cuenta pey")}</span></div>
         <div class="row"><span>Fecha</span><span>${date} · ${hhmm(when(p))}</span></div>
         ${p.trackingKey ? `<div class="row track"><span>Clave de rastreo</span><span class="mono">${esc(p.trackingKey)}</span></div>` : ""}
-        ${p.duplicateSale ? `<div class="mismatch">Pago duplicado: esta venta ya se había pagado. Revisa con tu cliente si hay que devolverlo.</div>` : ""}
+        ${p.duplicateSale ? `<div class="mismatch">Pago duplicado: esta venta ya se había pagado. Revisa con quien te pagó si hay que devolverlo.</div>` : ""}
         ${mismatch ? `<div class="mismatch">Se cobraron ${money(p.expectedAmount)} y llegaron ${money(p.amount)}</div>` : ""}
         <div class="verified ${sim ? "sim" : ""}">${ICON(sim ? "sparkle" : "shield")}${sim ? "No es un pago real" : "Verificado por pey"}</div>
       </div></div>
@@ -1157,12 +1134,8 @@
     if (fresh && navigator.vibrate) navigator.vibrate([40, 60, 40]);
   }
 
-  // ---------- mi QR ----------
+  // ---------- cuenta y compartir tu QR (como imagen, desde Cobrar) ----------
   $("avatarBtn").onclick = () => { syncSpeaker(); openSheet("profileSheet"); };
-  $("openMyQr").onclick = () => {
-    if (!fixed) { toast("Aún no hay QR fijo."); return; }
-    closeSheet(); $("myQrSvg").innerHTML = svgFix(fixed.qrSvg); openLayer("myqr");
-  };
   const loadImg = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
   const svgUrl = (s) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
   function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
@@ -1205,7 +1178,7 @@
     } catch (e) { if (e?.name !== "AbortError") toast("No se pudo compartir: " + (e?.message || e)); }
   };
 
-  // ---------- perfil: sonido ----------
+  // ---------- sonido (botón arriba a la derecha) ----------
   function syncSpeaker() {
     const st = Bocina.status || {};
     const ok = connected && st.pey !== false && st.webhookSecret !== false;
@@ -1213,14 +1186,13 @@
     $("conn").className = "dot" + (ok ? "" : " off");
     $("conn").lastElementChild.textContent = ok ? "En vivo" : connected ? "Falta configurar" : "Sin conexión";
   }
-  $("spkToggle").onclick = () => {
-    const open = !$("spkFold").classList.contains("open");
-    $("spkFold").classList.toggle("open", open);
-    $("spkToggle").setAttribute("aria-expanded", String(open));
-  };
+  $("soundBtn").onclick = () => openSheet("soundSheet");
   function syncSound() {
     const p = prefs(), ding = p.notifySound !== false;
-    $("spkState").textContent = p.cajaSound ? "Ka-ching y monto en voz alta" : ding ? "Ka-ching con cada pago" : "Sin sonido";
+    const [icon, label] = p.cajaSound ? ["vol-2", "Ka-ching y monto en voz alta"] : ding ? ["vol-1", "Ka-ching con cada pago"] : ["vol-x", "Sin sonido"];
+    $("soundIcon").setAttribute("href", "#i-" + icon);
+    $("soundBtn").classList.toggle("off", icon === "vol-x");
+    $("soundBtn").setAttribute("aria-label", "Sonido: " + label);
     keepAwake();
   }
   $("cajaSound").onchange = (e) => { setPref("cajaSound", e.target.checked); syncSound(); };

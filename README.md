@@ -112,8 +112,8 @@ Cliente escanea el QR (o acepta el cobro en su celular) ──► paga desde su 
 - Comprobante de "Pago recibido" con el monto en letra, el banco de origen y la clave de rastreo.
 - Corte del día (toca la tarjeta de Hoy): total y ticket promedio, comparación con ayer y con el mismo día de la semana pasada (si es hoy, hasta esta misma hora), pagos por hora, cuánto entró por cada tipo de cobro y qué revisar: pagos con otro monto, ventas pagadas dos veces, cobros sin pagar y pagos que trajo el respaldo. Se escucha en voz, se comparte por WhatsApp y se baja para Excel. Cualquier día desde que se creó la cuenta (hasta un año atrás).
 - Búsqueda de pagos y asistente por texto o voz en la misma barra.
-- Sonido en el celular con cada pago: un "ka-ching" y, si se activa, el monto en voz alta ("Recibiste 85 pesos"); se ajusta en Perfil → Sonido. Suena mientras Din está abierto, así que la App pide al teléfono no apagar la pantalla mientras haya algún sonido prendido.
-- Perfil con Mi QR para compartir como imagen, cuenta de depósito, cambio de nombre del negocio (sin crear otro QR: el impreso sigue funcionando) y ajustes de sonido.
+- Sonido en el celular con cada pago: un "ka-ching" y, si se activa, el monto en voz alta ("Recibiste 85 pesos"); se ajusta con el ícono de sonido, arriba a la derecha. Suena mientras Din está abierto, así que la App pide al teléfono no apagar la pantalla mientras haya algún sonido prendido.
+- Tu QR se comparte como imagen desde Cobrar. En el perfil: cuenta de depósito y cambio de nombre del negocio (sin crear otro QR: el impreso sigue funcionando).
 - Registro con CLABE validada al escribirla (con el nombre del banco), entrada con celular y PIN, y pantalla de activación mientras Banxico da de alta la CLABE.
 - Instalable como app (PWA).
 
