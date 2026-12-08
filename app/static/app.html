@@ -401,7 +401,7 @@
           <input class="input pin" id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••••" />
           <div class="formerr" id="loginErr"></div>
           <button class="btn primary wide" id="loginBtn">Entrar</button>
-          <button class="linkish" id="toSignup">¿Aún no tienes cuenta? Crea una</button>
+          <button class="linkish" id="toSignup">¿Aún no tienes cuenta? Crea una cuenta</button>
           <div class="demo-cta" id="demoCta" hidden>
             <div class="box"><b>¿Solo quieres verla?</b>Entra a la cuenta demo: pagos reales con CoDi en una tiendita de verdad.</div>
             <button class="btn ghostblue wide" id="demoCtaBtn">Probar la demo</button>
@@ -838,7 +838,7 @@
   $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { const t = e.target.value.trim(); if (t) ask(t); } });
   // Ejemplos que rotan en la barra vacía: enseñan que también se pregunta y se cobra (escrito o con el micrófono).
   // Se queda quieta mientras escribes, con la app en segundo plano o si el teléfono pide menos animación.
-  const EXAMPLES = ["Busca un pago o pregúntale a Din", "¿Cuánto vendí hoy?", "Cóbrale 90 de dos tortas"];
+  const EXAMPLES = ["Busca un pago o pregúntale a Din", "¿Cuánto recibí hoy?", "Cobra 150 por la comida"];
   let exampleAt = 0;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {
     const q = $("q");
