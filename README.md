@@ -2,6 +2,9 @@
 
 [![Pruebas](https://github.com/victorhinojosa/bocina-codi/actions/workflows/tests.yml/badge.svg)](https://github.com/victorhinojosa/bocina-codi/actions/workflows/tests.yml)
 
+**[Producto](https://usadin.com) · [Demo en vivo](https://usadin.com/demo) · [Pitch: oportunidad y modelo de negocio](https://drive.google.com/file/d/1UA0cyiJY0zvlr5gl0Mjhl56gh1URVMoD/view?usp=sharing
+) · [Estado del servicio](https://usadin.com/estado)**
+
 **Cobra con CoDi y confirma al instante que te pagaron.** El cliente paga desde la app de su banco y, en cuanto pey confirma el dinero, tu celular suena y te muestra el comprobante: monto, banco y clave de rastreo. Nada de capturas de pantalla que revisar, sin terminal y sin nada que instalar para el cliente.
 
 Y en el mostrador, la bocina Din lo dice en voz alta:
@@ -329,4 +332,4 @@ Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por
 
 ## Estado del proyecto
 
-Din es un prototipo hecho para el Hackatón México 2026 de pey. Ya funciona en producción con pagos CoDi reales y lo seguimos puliendo con negocios de verdad.
+Din está en producción con pagos CoDi reales: cualquier negocio puede crear su cuenta en [usadin.com](https://usadin.com), registrar su CLABE y empezar a cobrar. La Din Box está en lista de espera.
