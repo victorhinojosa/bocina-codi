@@ -478,7 +478,9 @@ html { scrollbar-color: var(--ink-muted) var(--bg); }
 
 /* ---------- 7b. precios ---------- */
 .plans { display: grid; gap: var(--space-4); align-items: stretch; }
-@media (min-width: 900px) { .plans { grid-template-columns: 1.15fr 1fr 1fr; } }
+@media (min-width: 900px) { .plans { grid-template-columns: 1fr 1fr; max-width: 920px; } }
+.partners { margin-top: var(--space-8); font-size: 15px; color: var(--ink-muted); max-width: 60ch; }
+.partners a { color: var(--brand); font-weight: 700; text-underline-offset: 3px; }
 .plan { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: var(--space-8) var(--space-6) var(--space-6); }
 .plan-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .plan h3 { font-size: 18px; line-height: 24px; font-weight: 800; }
