@@ -229,7 +229,7 @@ python scripts/generate_voice.py          # genera lo que falte en app/static/vo
 | `DEPOSIT_ACCOUNT_LABEL` | No | Cómo se muestra la cuenta de depósito de la demo, ej. `BBVA ···· 2702` |
 | `SESSION_DAYS` | No | Días que dura la sesión (por defecto 90) |
 | `PUBLIC_URL` | No | URL pública `https://` para las páginas de regreso del link de pago (por defecto la del proxy) |
-| `ADMIN_TOKEN` | No | Activa `/api/admin/merchants` (ver negocios), `/api/admin/merchants/link` (ligar una CLABE ya registrada en pey) y las copias de la base. Vacío = apagado |
+| `ADMIN_TOKEN` | No | Activa `/api/admin/merchants` (ver negocios), `/api/admin/waitlist` (lista de espera), `/api/admin/merchants/link` (ligar una CLABE ya registrada en pey) y las copias de la base. Vacío = apagado |
 | `PUSH_EXPIRATION` | No | Segundos que dura una solicitud de cobro al celular (mínimo 360; por defecto 900) |
 | `PUSH_PER_MINUTE` / `PUSH_PER_DAY` / `PUSH_PER_PHONE_HOUR` | No | Límites del cobro al celular de cada negocio (por defecto 6 por minuto, 150 al día y 4 por hora al mismo número) |
 | `FIXED_QR_ID` / `FIXED_QR_STRING` | No | Amarra el QR fijo de la demo; sobrevive reinicios y deploys |
@@ -318,7 +318,9 @@ Para restaurar una copia que bajaste a tu compu, súbela a `/data/backups/` (por
 | `POST` | `/api/latency/heard` | La bocina reporta cuándo empezó a sonar un pago |
 | `GET` | `/api/time` | Hora del servidor en ms, para que las bocinas ajusten su reloj |
 | `POST` | `/api/dev/simulate/{id}` | Simula el pago de un cobro (solo con `ALLOW_SIMULATION=true`) |
+| `POST` | `/api/waitlist` | Lista de espera de la Din Box desde la landing: nombre, WhatsApp y giro (5 por IP por hora) |
 | `GET` | `/api/admin/merchants` | Lista los negocios (con `ADMIN_TOKEN`) |
+| `GET` | `/api/admin/waitlist` | Lista de espera de la Din Box, la más reciente primero (con `ADMIN_TOKEN`) |
 | `POST` | `/api/admin/merchants/link` | Liga una CLABE ya registrada en pey a un negocio (con `ADMIN_TOKEN`) |
 | `GET` · `POST` | `/api/admin/backups` | Lista las copias de la base · hace la de hoy si falta (con `ADMIN_TOKEN`) |
 | `GET` | `/api/admin/backups/latest` · `/api/admin/backups/{nombre}` | Baja una copia de la base (con `ADMIN_TOKEN`) |

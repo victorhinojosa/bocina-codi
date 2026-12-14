@@ -111,6 +111,13 @@ CREATE TABLE IF NOT EXISTS push_sends (
     at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS push_sends_merchant ON push_sends(merchant_id, at);
+CREATE TABLE IF NOT EXISTS waitlist (   -- lista de espera de la Din Box (desde la landing)
+    phone TEXT PRIMARY KEY,           -- 10 dígitos; si se apunta otra vez, se actualiza
+    name TEXT NOT NULL,
+    business_type TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
 """
 
 

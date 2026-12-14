@@ -31,7 +31,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import backup, config, db, merchants
 from app.recovery import recovery
-from app.routes import account, admin, charges, history, links, pages, system, voice, webhooks
+from app.routes import account, admin, charges, history, links, pages, system, voice, waitlist, webhooks
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("bocina")
@@ -76,7 +76,7 @@ async def revalidate_static(request: Request, call_next):
     elif path.startswith("/static/vendor/"):
         # three.js y GSAP no cambian entre despliegues
         response.headers["Cache-Control"] = "public, max-age=604800"
-    elif path.startswith("/static/landing/") and path.endswith(".webp"):
+    elif path.startswith("/static/landing/") and path.endswith((".webp", ".mp4", ".png")):
         response.headers["Cache-Control"] = "public, max-age=86400"
     elif path.startswith("/static/"):
         response.headers["Cache-Control"] = "no-cache"
@@ -86,6 +86,6 @@ async def revalidate_static(request: Request, call_next):
 # Comprime HTML/CSS/JS/SVG. Starlette no comprime text/event-stream, así que los avisos en vivo no se retrasan.
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 
-for module in (system, account, admin, charges, links, history, webhooks, voice, pages):
+for module in (system, account, admin, charges, links, history, webhooks, voice, waitlist, pages):
     app.include_router(module.router)
 app.mount("/static", StaticFiles(directory=config.STATIC_DIR), name="static")

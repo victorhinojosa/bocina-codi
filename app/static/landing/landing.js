@@ -1,4 +1,4 @@
-// Din — landing. Estructura + movimiento (GSAP/ScrollTrigger), voz real y Din Box 3D diferida.
+// Din — landing. Estructura + movimiento (GSAP/ScrollTrigger), voz real, comercial, lista de espera y Din Box 3D diferida.
 // Sin JS o con prefers-reduced-motion la página queda en su estado final estático.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -191,17 +191,16 @@
   requestAnimationFrame(onScroll);
 
   // ---------------------------------------------------------------------------
-  // Hero: Din Box 3D (diferida) y el "momento del pago"
+  // Hero: el "momento del pago" llega al celular del dueño (comprobante)
   // ---------------------------------------------------------------------------
-  const stage = $("#stage"), box = $("#box"), bank = $("#bank"), toast = $("#toast"), listen = $("#listen");
-  let din = null, speakUntil = 0;
-  const speaking = () => Voice.playing || performance.now() < speakUntil;
+  const stage = $("#stage"), bank = $("#bank"), toast = $("#toast"), listen = $("#listen");
+  const paid = (on) => stage.classList.toggle("paid", on);
 
-  function paymentOnBox(ms = 1800) {
-    speakUntil = performance.now() + ms;
-    if (din) { din.sb.showPayment({ amount: 85, label: "QR fijo" }); din.sb.bump?.(); }
-  }
-
+  // ---------------------------------------------------------------------------
+  // Din Box 3D (diferida) en la sección de la lista de espera: se carga al acercarse
+  // ---------------------------------------------------------------------------
+  const boxshow = $("#boxshow"), box = $("#box");
+  let din = null;
   async function load3D() {
     if (din || REDUCED) return;
     try {
@@ -211,16 +210,17 @@
         import("/static/din-stage.js"),
         fetch("/api/demo-qr.svg").then((r) => (r.ok ? r.text() : null)).catch(() => null),
       ]);
-      din = createDinStage(box, { interactive: false, idleSway: true, shadows: false, maxPixelRatio: 1.75, isSpeaking: speaking, businessName: "Abarrotes Doña Mari" });
+      din = createDinStage(box, { interactive: false, idleSway: true, shadows: false, maxPixelRatio: 1.75, isSpeaking: () => false, businessName: "Abarrotes Doña Mari" });
       if (svg) await din.sb.setQR(svg).catch(() => {});
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("is-3d")));
+      requestAnimationFrame(() => requestAnimationFrame(() => boxshow.classList.add("is-3d")));
       // no gastar GPU fuera de pantalla
-      new IntersectionObserver(([e]) => (e.isIntersecting ? din.start() : din.stop())).observe(stage);
+      new IntersectionObserver(([e]) => (e.isIntersecting ? din.start() : din.stop())).observe(boxshow);
     } catch (e) { console.warn("Din Box 3D no disponible:", e); }
   }
   // 3D solo en pantallas grandes con puntero fino; en celular queda la imagen (es el mismo modelo).
   if (!REDUCED && matchMedia("(min-width: 1024px) and (pointer: fine)").matches && !navigator.connection?.saveData) {
-    addEventListener("load", () => idle(load3D, 2500), { once: true });
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); idle(load3D, 2500); } }, { rootMargin: "600px 0px" });
+    near.observe(boxshow);
   }
 
   // "Toca para escuchar": voz real + onda que se ilumina al ritmo de la frase
@@ -231,7 +231,7 @@
     listen.setAttribute("aria-pressed", "true");
     said.textContent = "";
     await Voice.play({
-      onStart: () => { paymentOnBox(2200); heroMoment(); said.textContent = "Din dice: Recibiste 85 pesos."; },
+      onStart: () => { heroMoment(); said.textContent = "Din dice: Recibiste 85 pesos."; },
       onProgress: (k) => {
         const rects = chipWave.children;
         chipWave.classList.toggle("is-playing", k >= 0);
@@ -250,6 +250,7 @@
     emit.forEach((el, i) => el.animate([{ transform: "scale(.62)", opacity: 0.9 }, { transform: "scale(1.45)", opacity: 0 }],
       { duration: 1500, delay: i * 320, easing: ease, fill: "backwards" }));
     toast.classList.add("in");
+    paid(true);
   }
 
   // Bucle de ~6 s: escanea → paga → Din suena → aviso. Se pausa fuera de pantalla.
@@ -260,12 +261,13 @@
       timers = [];
       bank.dataset.st = "scan";
       toast.classList.remove("in");
+      paid(false);
       scanline.animate([{ top: "12%", opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { top: "88%", opacity: 0 }],
         { duration: 1100, delay: 200, easing: "ease-in-out" });
       at(1500, () => (bank.dataset.st = "pay"));
       at(2150, () => payBtn.animate([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-in-out" }));
       at(2450, () => (bank.dataset.st = "done"));
-      at(2650, () => { paymentOnBox(1800); heroMoment(); });
+      at(2650, heroMoment);
       at(5400, () => toast.classList.remove("in"));
       at(6000, cycle);
     }
@@ -282,6 +284,51 @@
     }, 600);
     if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
   }
+
+  // ---------------------------------------------------------------------------
+  // Comercial: póster con un botón grande; al tocarlo, se reproduce con sonido y controles.
+  // Sin JS el <video> ya trae sus controles.
+  // ---------------------------------------------------------------------------
+  const film = $("#filmVideo"), filmPlay = $("#filmPlay");
+  if (film && filmPlay) {
+    film.controls = false;
+    filmPlay.hidden = false;
+    filmPlay.addEventListener("click", () => {
+      filmPlay.hidden = true;
+      film.controls = true;
+      film.play().catch(() => {});
+    });
+    film.addEventListener("ended", () => { film.controls = false; filmPlay.hidden = false; film.load(); });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lista de espera de la Din Box
+  // ---------------------------------------------------------------------------
+  const waitForm = $("#waitForm");
+  if (waitForm) waitForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#waitErr"), btn = $("#waitBtn");
+    const body = { name: $("#wName").value, phone: $("#wPhone").value, businessType: $("#wType").value };
+    const digits = body.phone.replace(/\D/g, "");
+    const problem = body.name.trim().length < 2 ? ["wName", "Escribe tu nombre."]
+      : !(digits.length === 10 || (digits.length === 12 && digits.startsWith("52"))) ? ["wPhone", "Escribe tu WhatsApp a 10 dígitos."]
+      : !body.businessType ? ["wType", "Elige a qué te dedicas."] : null;
+    $$("[aria-invalid]", waitForm).forEach((el) => el.removeAttribute("aria-invalid"));
+    if (problem) { err.textContent = problem[1]; $("#" + problem[0]).setAttribute("aria-invalid", "true"); $("#" + problem[0]).focus(); return; }
+    err.textContent = ""; btn.disabled = true; btn.textContent = "Enviando…";
+    try {
+      const r = await fetch("/api/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "No pudimos guardar tus datos. Intenta de nuevo.");
+      $("#waitOkT").textContent = `¡Listo, ${d.firstName || ""}!`.replace(", !", "!");
+      waitForm.hidden = true;
+      $("#waitOk").hidden = false;
+      $("#waitOk").focus();
+    } catch (ex) {
+      err.textContent = ex.message === "Failed to fetch" ? "Sin conexión. Revisa tu internet e intenta de nuevo." : ex.message;
+      btn.disabled = false; btn.textContent = "Apuntarme a la lista";
+    }
+  });
 
   // ---------------------------------------------------------------------------
   // App del dueño (escritorio): el teléfono fijo muestra la pantalla del bloque que está al centro.

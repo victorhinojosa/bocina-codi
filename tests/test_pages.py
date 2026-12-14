@@ -2,12 +2,12 @@
 
 
 def test_landing_on_root_and_speaker_on_bocina(anon):
-    assert "Escucha cada pago" in anon.get("/").text
+    assert "Cobra con CoDi" in anon.get("/").text
     assert "Din · Mostrador" in anon.get("/bocina").text
 
 
 def test_owner_session_sees_landing_on_root(client):
-    assert "Escucha cada pago" in client.get("/").text
+    assert "Cobra con CoDi" in client.get("/").text
 
 
 def test_paired_speaker_keeps_root(client, anon):

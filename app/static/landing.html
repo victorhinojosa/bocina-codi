@@ -3,12 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Din · Cobra con CoDi y escucha cada pago</title>
-<meta name="description" content="Tu cliente escanea, paga desde su banco y Din te dice en voz alta cuánto recibiste. Sin terminal y sin comisión por tarjeta." />
+<title>Din · Cobra con CoDi y confirma al instante que te pagaron</title>
+<meta name="description" content="Tu cliente paga desde la app de su banco y tu celular suena con el comprobante. Gratis, sin terminal y sin comisión por venta." />
 <meta name="theme-color" content="#F4F6FA" />
-<meta property="og:title" content="Din · Cobra con CoDi y escucha cada pago" />
-<meta property="og:description" content="Tu cliente escanea, paga desde su banco y Din te dice en voz alta cuánto recibiste." />
+<link rel="canonical" href="https://usadin.com/" />
+<meta property="og:title" content="Din · Cobra con CoDi y confirma al instante que te pagaron" />
+<meta property="og:description" content="Tu cliente paga desde la app de su banco y tu celular suena con el comprobante. Gratis y sin comisión por venta." />
 <meta property="og:type" content="website" />
+<meta property="og:url" content="https://usadin.com/" />
+<meta property="og:site_name" content="Din" />
+<meta property="og:locale" content="es_MX" />
+<meta property="og:image" content="https://usadin.com/static/landing/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Din: cobra con CoDi y confirma al instante que te pagaron" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
 <link rel="icon" href="/static/icons/favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
@@ -19,7 +28,6 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
 <link rel="stylesheet" href="/static/tokens.css" />
 <link rel="stylesheet" href="/static/landing/landing.css" />
-<link rel="preload" as="image" href="/static/landing/din-box.webp" imagesrcset="/static/landing/din-box-480.webp 480w, /static/landing/din-box-720.webp 720w, /static/landing/din-box.webp 946w" imagesizes="(min-width: 1024px) 480px, 86vw" fetchpriority="high" />
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -43,6 +51,14 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-vol-1" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.8v16.4a1 1 0 0 0 1.5.86l13.2-8.2a1 1 0 0 0 0-1.72L7.5 2.94A1 1 0 0 0 6 3.8Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
 </svg>
 
@@ -53,9 +69,13 @@
     <nav class="nav-links" aria-label="Secciones">
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#la-app">La app</a>
-      <a href="#vision">Visión</a>
+      <a href="#precios">Precios</a>
+      <a href="#preguntas">Preguntas</a>
     </nav>
-    <a class="btn btn-primary btn-sm" href="/demo">Pruébalo en vivo</a>
+    <div class="nav-cta">
+      <a class="nav-login" href="/app">Entrar</a>
+      <a class="btn btn-primary btn-sm" href="/app?crear=1">Crear cuenta<span class="wide-only">&nbsp;gratis</span></a>
+    </div>
   </div>
 </header>
 
@@ -65,18 +85,54 @@
 <section class="hero" aria-labelledby="hero-t">
   <div class="wrap hero-grid">
     <div>
-      <h1 id="hero-t"><span>Cobra con CoDi.</span> <span>Escucha cada pago.</span></h1>
-      <p class="lead">Tu cliente escanea, paga desde su banco y Din te dice en voz alta cuánto recibiste. Sin terminal y sin comisión por tarjeta.</p>
+      <h1 id="hero-t"><span>Cobra con CoDi</span> <span>y confirma al instante</span> <span>que te pagaron.</span></h1>
+      <p class="lead">Tu cliente paga desde la app de su banco y tu celular suena con el comprobante. <b>Gratis</b>, sin terminal y sin comisión por venta.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/demo">Paga $0.01 y escúchalo</a>
-        <a class="btn btn-ghost" href="#como-funciona">Ver cómo funciona</a>
+        <a class="btn btn-primary" href="/app?crear=1">Crea tu cuenta gratis<svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="/demo">Pruébalo en vivo</a>
       </div>
+      <ul class="hero-points">
+        <li><svg class="i"><use href="#i-printer"/></svg>Imprime tu QR desde la app</li>
+        <li><svg class="i"><use href="#i-check"/></svg>El dinero llega directo a tu cuenta</li>
+      </ul>
       <div class="powered">Powered by <img src="/static/pey-codi.svg" alt="pey y CoDi" width="49" height="16" /></div>
     </div>
 
     <div class="stage" id="stage">
-      <div class="box" id="box">
-        <img src="/static/landing/din-box.webp" srcset="/static/landing/din-box-480.webp 480w, /static/landing/din-box-720.webp 720w, /static/landing/din-box.webp 946w" sizes="(min-width: 1024px) 480px, 86vw" alt="Din Box: la bocina de mostrador con el QR de CoDi del negocio" width="946" height="924" fetchpriority="high" />
+      <div class="owner-ph" aria-hidden="true">
+        <div class="phone"><div class="scr" id="heroScr">
+          <div class="app">
+            <div class="app-bar"><span class="av"><svg class="i"><use href="#i-user"/></svg></span><span class="mark"><img src="/static/logo-din.svg" alt="" width="16" height="16" />Din</span><span class="av"><svg class="i"><use href="#i-vol-1"/></svg></span></div>
+            <div class="app-search"><svg class="i"><use href="#i-search"/></svg><span>Busca un pago o pregúntale a Din</span><span class="mic"><svg class="i"><use href="#i-mic"/></svg></span></div>
+            <div class="app-today">
+              <div class="k"><span>Hoy</span><span>Ver corte</span></div>
+              <div class="total tabular">$1,285.50</div>
+              <div class="sub"><span>14 pagos</span><span class="live"><i></i>En vivo</span></div>
+            </div>
+            <div class="app-day"><span>Hoy</span><span class="tabular">$1,285.50</span></div>
+            <div class="app-list">
+              <div class="app-row"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span><span class="mid"><div class="t">Santander ···· 6460</div><div class="m">Ahora</div></span><span class="amt">+$85.00</span></div>
+              <div class="app-row"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span><span class="mid"><div class="t">BBVA ···· 2281</div><div class="m">1:51 p.m.</div></span><span class="amt">+$250.00</span></div>
+              <div class="app-row"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span><span class="mid"><div class="t">Banorte ···· 0917</div><div class="m">1:38 p.m.</div></span><span class="amt">+$38.50</span></div>
+            </div>
+          </div>
+          <div class="tkt" id="heroTicket">
+            <div class="tkt-top">
+              <div class="k">Pago recibido</div>
+              <div class="amt tabular">$85.00<span class="seal"><svg class="i"><use href="#i-check"/></svg></span></div>
+              <div class="words">ochenta y cinco pesos</div>
+            </div>
+            <div class="tkt-body">
+              <div class="lbl">Desde</div>
+              <div class="val">Santander ···· 6460</div>
+              <div class="row"><span>Tipo</span><span>QR del mostrador</span></div>
+              <div class="row"><span>Depositado en</span><span>Tu cuenta</span></div>
+              <div class="row"><span>Fecha</span><span>Hoy · 2:04 p.m.</span></div>
+              <div class="ver"><svg class="i"><use href="#i-shield"/></svg>Verificado por pey</div>
+            </div>
+            <div class="tkt-btn">Listo</div>
+          </div>
+        </div></div>
       </div>
       <div class="emit" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="cust" aria-hidden="true">
@@ -121,6 +177,22 @@
   </div>
 </section>
 
+<!-- 2b. Comercial -->
+<section class="film-sec" aria-labelledby="film-t">
+  <div class="wrap">
+    <h2 class="sr-only" id="film-t">Comercial de Din</h2>
+    <figure class="film" id="film">
+      <video id="filmVideo" controls playsinline preload="none" width="1920" height="836" poster="/static/landing/din-comercial.webp">
+        <source src="/static/landing/din-comercial.mp4" type="video/mp4" />
+      </video>
+      <button class="film-play" id="filmPlay" type="button" hidden>
+        <span class="ic"><svg class="i"><use href="#i-play"/></svg></span>
+        <span>Ver el comercial <small>0:19</small></span>
+      </button>
+    </figure>
+  </div>
+</section>
+
 <!-- 3. El problema -->
 <section class="band sec problem" aria-labelledby="problem-t">
   <div class="wrap problem-grid">
@@ -147,11 +219,11 @@
 <section class="sec how" id="como-funciona" aria-labelledby="how-t">
   <div class="wrap how-grid">
     <div>
-      <h2 class="h2" id="how-t">Tres pasos y lo escuchas.</h2>
+      <h2 class="h2" id="how-t">Tres pasos y sabes que te pagaron.</h2>
       <ol class="steps" id="steps">
         <li class="step" data-step="0">
           <span class="n">1</span>
-          <div><h3>Escanea</h3><p>Tu cliente abre la app de su banco y escanea el QR de tu mostrador.</p></div>
+          <div><h3>Escanea</h3><p>Tu cliente abre la app de su banco y escanea tu QR, impreso o en pantalla.</p></div>
         </li>
         <li class="step" data-step="1">
           <span class="n">2</span>
@@ -159,7 +231,7 @@
         </li>
         <li class="step" data-step="2">
           <span class="n">3</span>
-          <div><h3>Din lo dice</h3><p>En cuanto pey confirma el pago, la Din Box lo anuncia en voz alta.</p></div>
+          <div><h3>Din te avisa</h3><p>En cuanto pey confirma el pago, tu celular suena y te muestra el comprobante. Con la Din Box, además lo escuchas en voz alta.</p></div>
         </li>
       </ol>
       <p class="trust"><svg class="i"><use href="#i-shield"/></svg>Solo anunciamos pagos que pey confirma. Una captura nunca hace sonar a Din.</p>
@@ -179,8 +251,8 @@
           <div class="cap">pey confirma el pago</div>
         </div>
         <div class="station">
-          <div class="vis"><div class="mini-box"><svg class="wave" data-wave="26" viewBox="0 0 90 26"></svg><img src="/static/landing/din-box-480.webp" alt="" width="480" height="469" loading="lazy" /></div></div>
-          <div class="cap">Din lo anuncia</div>
+          <div class="vis"><div class="mini-box"><svg class="wave" data-wave="26" viewBox="0 0 90 26"></svg><div class="phone sm"><div class="scr"><div class="bank"><div class="seal"><svg class="i"><use href="#i-check"/></svg></div><div class="amt">$85.00</div><div class="lbl">Pago recibido</div></div></div></div></div></div>
+          <div class="cap">Tu celular suena</div>
         </div>
       </div>
       <div class="flow-said"><svg class="i"><use href="#i-volume"/></svg>“Recibiste 85 pesos”</div>
@@ -193,7 +265,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2 class="h2" id="app-t">Todo tu día, en tu celular.</h2>
-      <p class="lead">La app del dueño ve cada pago al instante, aunque no estés en el negocio.</p>
+      <p class="lead">Cada pago al instante, aunque no estés en el negocio. Sin descargar nada: Din se abre en el navegador de tu celular.</p>
     </div>
     <div class="owner-grid">
       <div class="owner-phone" aria-hidden="true">
@@ -201,19 +273,19 @@
 
           <!-- Hoy -->
           <div class="app on" data-screen="0">
-            <div class="app-bar"><span class="av">DM</span><span class="mark"><img src="/static/logo-din.svg" alt="" width="16" height="16" />Din</span><span class="sp"></span></div>
+            <div class="app-bar"><span class="av"><svg class="i"><use href="#i-user"/></svg></span><span class="mark"><img src="/static/logo-din.svg" alt="" width="16" height="16" />Din</span><span class="av"><svg class="i"><use href="#i-vol-1"/></svg></span></div>
             <div class="app-search"><svg class="i"><use href="#i-search"/></svg><span>Busca un pago o pregúntale a Din</span><span class="mic"><svg class="i"><use href="#i-mic"/></svg></span></div>
             <div class="app-today">
               <div class="k"><span>Hoy</span><span>Ayer $980.00</span></div>
               <div class="total tabular" data-count="1285.50">$1,285.50</div>
-              <div class="sub"><span>14 pagos</span><span class="live"><i></i>Bocina conectada</span></div>
+              <div class="sub"><span>14 pagos</span><span class="live"><i></i>En vivo</span></div>
             </div>
             <div class="app-day"><span>Hoy</span><span class="tabular">$1,285.50</span></div>
             <div class="app-list">
               <div class="app-row"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span><span class="mid"><div class="t">BBVA ···· 2281</div><div class="m">2:04 p.m.</div></span><span class="amt">+$85.00</span></div>
               <div class="app-row"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span><span class="mid"><div class="t">Santander ···· 6460</div><div class="m">1:51 p.m.</div><span class="app-tag">Despensa</span></span><span class="amt">+$250.00</span></div>
               <div class="app-row"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span><span class="mid"><div class="t">Banorte ···· 0917</div><div class="m">1:38 p.m.</div></span><span class="amt">+$38.50</span></div>
-              <div class="app-row"><span class="ic"><svg class="i"><use href="#i-link"/></svg></span><span class="mid"><div class="t">Nu ···· 5532</div><div class="m">12:15 p.m.</div><span class="app-tag">Link de pago</span></span><span class="amt">+$480.00</span></div>
+              <div class="app-row"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><span class="mid"><div class="t">Nu ···· 5532</div><div class="m">12:15 p.m.</div><span class="app-tag">Al celular</span></span><span class="amt">+$480.00</span></div>
             </div>
             <div class="app-fab"><svg class="i"><use href="#i-qr"/></svg>Cobrar</div>
           </div>
@@ -232,28 +304,46 @@
             <div class="app-pill"><span>Esperando pago…</span></div>
           </div>
 
-          <!-- Link de pago -->
+          <!-- Cobro al celular -->
           <div class="app" data-screen="2">
-            <div class="app-top"><svg class="i x"><use href="#i-left"/></svg>Lupita · Pedido</div>
-            <div class="chat">
-              <span class="day">Hoy</span>
-              <div class="msg them">¿Me pasas para pagar el pedido de mañana?</div>
-              <div class="msg me">Claro, aquí está tu cobro.
-                <div class="paylink"><b>$480.00</b><span>Abarrotes Doña Mari · Pedido</span><span class="go">Pagar</span></div>
-                <small>12:10 p.m.</small>
+            <div class="app-top"><svg class="i x"><use href="#i-left"/></svg>Enviar al celular</div>
+            <div class="push">
+              <div class="sum"><b class="tabular">$480.00</b><span>Pedido de mañana</span></div>
+              <div class="lbl">Celular de quien te paga</div>
+              <div class="field tabular">55 1234 5678</div>
+              <p>Le llegará el cobro en la app de su banco. Te avisamos cuando pague.</p>
+              <div class="send">Enviar cobro</div>
+              <div class="app-pill"><span>Esperando pago…</span></div>
+            </div>
+          </div>
+
+          <!-- Corte del día -->
+          <div class="app" data-screen="3">
+            <div class="app-top"><svg class="i x"><use href="#i-left"/></svg>Corte del día</div>
+            <div class="corte">
+              <div class="ct-hero">
+                <div class="k">Hoy</div>
+                <div class="total tabular" data-count="1285.50">$1,285.50</div>
+                <div class="sub">14 pagos verificados</div>
+                <div class="cmp"><span>+31% vs. ayer</span><span>Mejor hora: 1–2 p.m.</span></div>
               </div>
-              <div class="msg them">Listo, ya pagué.</div>
+              <div class="bars" aria-hidden="true"><i style="--h:.25"></i><i style="--h:.4"></i><i style="--h:.3"></i><i style="--h:.55"></i><i style="--h:.7"></i><i class="best" style="--h:1"></i><i style="--h:.6"></i><i style="--h:.45"></i><i style="--h:.35"></i></div>
+              <div class="kinds">
+                <div><span>QR del mostrador</span><b class="tabular">$805.50</b></div>
+                <div><span>Cobro con monto</span><b class="tabular">$250.00</b></div>
+                <div><span>Cobro al celular</span><b class="tabular">$230.00</b></div>
+              </div>
             </div>
           </div>
 
           <!-- Pregúntale a Din -->
-          <div class="app" data-screen="3">
+          <div class="app" data-screen="4">
             <div class="app-top"><svg class="i x"><use href="#i-x"/></svg>Pregúntale a Din</div>
             <div class="chat">
-              <div class="msg me">¿Cuánto vendí hoy?</div>
-              <div class="msg them">Hoy llevas <b class="tabular">$1,285.50</b> en 14 pagos. El más grande fue de <b class="tabular">$480.00</b>, con link de pago.</div>
-              <div class="msg me">¿Y el último?</div>
-              <div class="msg them"><b class="tabular">$85.00</b> de BBVA a las 2:04 p.m.</div>
+              <div class="msg me">¿Cuánto recibí hoy?</div>
+              <div class="msg them">Hoy llevas <b class="tabular">$1,285.50</b> en 14 pagos. El último fue de <b class="tabular">$85.00</b>, a las 2:04 p.m.</div>
+              <div class="msg me">Cobra 150 por la comida</div>
+              <div class="msg them">Listo, generé un cobro de <b class="tabular">$150.00</b> (la comida).</div>
             </div>
             <div class="chat-in"><span>Pregunta con tu voz</span><span class="mic"><svg class="i"><use href="#i-mic"/></svg></span></div>
           </div>
@@ -263,24 +353,29 @@
 
       <div class="feats">
         <article class="feat" data-feat="0">
-          <h3>Tus ventas del día, al instante.</h3>
-          <p>Cada pago aparece en tu celular en cuanto llega, con el banco de quien te pagó. El total de hoy se actualiza solo.</p>
+          <h3>Tus pagos del día, al instante.</h3>
+          <p>Cada pago aparece en tu celular en cuanto llega, con el banco de quien te pagó, un “ka-ching” y su comprobante. El total de hoy se actualiza solo.</p>
           <div class="shot-m" data-clone="0"></div>
         </article>
         <article class="feat" data-feat="1">
-          <h3>Cobra con monto exacto.</h3>
-          <p>Escribe el monto y Din crea un QR solo para ese cobro. Ideal para pedidos y tickets grandes.</p>
+          <h3>Tu QR, impreso o con monto exacto.</h3>
+          <p>Descarga tu QR como imagen e imprímelo para tu mostrador. Para un pedido o un ticket grande, escribe el monto y Din crea un QR solo para ese cobro.</p>
           <div class="shot-m" data-clone="1"></div>
         </article>
         <article class="feat" data-feat="2">
           <h3>Cobra a distancia.</h3>
-          <p>Manda un link de pago por WhatsApp a quien no está en tu mostrador. Cuando paga, Din te avisa igual.</p>
+          <p>Manda el cobro directo al celular de quien te paga: le llega a la app de su banco y Din te avisa en cuanto paga.</p>
           <div class="shot-m" data-clone="2"></div>
         </article>
         <article class="feat" data-feat="3">
-          <h3>Pregúntale a Din.</h3>
-          <p>“¿Cuánto vendí hoy?” Pregunta con tu voz y Din te responde con tus pagos reales.</p>
+          <h3>Tu corte del día, sin hacer cuentas.</h3>
+          <p>Cuánto entró, cómo te pagaron y cuál fue tu mejor hora, comparado con ayer. Cualquier día desde que creaste tu cuenta.</p>
           <div class="shot-m" data-clone="3"></div>
+        </article>
+        <article class="feat" data-feat="4">
+          <h3>Pregúntale a Din. O pídele que cobre.</h3>
+          <p>“¿Cuánto recibí hoy?” o “Cobra 150 por la comida”: escríbelo o dilo con tu voz, y Din responde con tus pagos reales.</p>
+          <div class="shot-m" data-clone="4"></div>
         </article>
       </div>
     </div>
@@ -324,7 +419,7 @@
       <article class="tile t-e">
         <span class="ic"><svg class="i"><use href="#i-lock"/></svg></span>
         <h3>Cada negocio solo ve sus pagos.</h3>
-        <p>Entras con tu celular y un PIN. Tu bocina y tu app solo muestran lo tuyo.</p>
+        <p>Entras con tu celular y un PIN. Tu app y tu bocina solo muestran lo tuyo.</p>
       </article>
     </div>
   </div>
@@ -361,15 +456,15 @@
       </article>
       <article class="who">
         <span class="ic"><svg class="i"><use href="#i-laptop"/></svg></span>
-        <h3>Freelancers</h3>
-        <p>Mandas un link de pago por WhatsApp y te enteras en cuanto te pagan, estés donde estés.</p>
+        <h3>Personas y freelancers</h3>
+        <p>Cobras un trabajo, una cooperación o lo que vendes por Insta. Le mandas el cobro a su celular y te enteras en cuanto paga.</p>
         <div class="said"><svg class="wave" data-wave="16" viewBox="0 0 40 16" aria-hidden="true"></svg>“Recibiste 1,500 pesos”</div>
       </article>
     </div>
   </div>
 </section>
 
-<!-- 8. Demo en vivo -->
+<!-- 7b. Precios -->
 <section class="sec live-sec" id="demo" aria-labelledby="live-t">
   <div class="wrap live-grid">
     <div class="live-qr">
@@ -398,36 +493,168 @@
 </section>
 
 <!-- 9. Visión -->
+<section class="sec price-sec" id="precios" aria-labelledby="price-t">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2" id="price-t">Cobrar es gratis.</h2>
+      <p class="lead">Sin comisión por venta. Si además quieres escuchar cada pago en tu mostrador, viene la Din Box.</p>
+    </div>
+    <div class="plans">
+      <article class="plan free">
+        <div class="plan-top"><h3>Din</h3><span class="badge"><i></i>Disponible hoy</span></div>
+        <div class="price">Gratis</div>
+        <p class="desc">Todo para cobrar con CoDi y saber al instante que te pagaron.</p>
+        <ul class="incl">
+          <li><svg class="i"><use href="#i-check"/></svg>Tu QR para imprimir o mostrar en pantalla</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Cada pago al instante, con sonido y comprobante</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Cobros con monto exacto y al celular</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Corte del día y “Pregúntale a Din”</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Sin comisión por venta</li>
+        </ul>
+        <a class="btn btn-white" href="/app?crear=1">Crear cuenta gratis</a>
+        <p class="fine">CoDi activa tu cuenta en hasta 5 días hábiles.</p>
+      </article>
+      <article class="plan">
+        <div class="plan-top"><h3>Din Box</h3><span class="badge soon">Próximamente</span></div>
+        <div class="price"><small>Desde</small> $49<small>/mes</small></div>
+        <p class="desc">La bocina de mostrador que dice en voz alta cada pago, sin que tengas que ver el celular.</p>
+        <ul class="incl">
+          <li><svg class="i"><use href="#i-check"/></svg>Anuncia cada pago que confirma pey</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Tu QR siempre al frente</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Funciona junto con tu app de Din</li>
+        </ul>
+        <a class="btn btn-primary" href="#lista-de-espera">Únete a la lista de espera</a>
+        <p class="fine">Más $199 de activación. Precio estimado de lanzamiento; puede cambiar.</p>
+      </article>
+      <article class="plan">
+        <div class="plan-top"><h3>Din para aliados</h3></div>
+        <div class="price">Licencia</div>
+        <p class="desc">Para bancos, terminales y billeteras que quieran ofrecer Din a sus comercios, con licencia por bocina activa.</p>
+        <a class="btn btn-ghost" href="https://www.instagram.com/cobracondin/" target="_blank" rel="noopener">Escríbenos</a>
+        <p class="fine">Te respondemos por Instagram.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 7c. Lista de espera de la Din Box -->
+<section class="sec wait-sec" id="lista-de-espera" aria-labelledby="wait-t">
+  <div class="wrap wait-grid">
+    <div class="boxshow" id="boxshow">
+      <div class="box" id="box">
+        <img src="/static/landing/din-box.webp" srcset="/static/landing/din-box-480.webp 480w, /static/landing/din-box-720.webp 720w, /static/landing/din-box.webp 946w" sizes="(min-width: 1024px) 480px, 86vw" alt="Din Box: la bocina de mostrador con el QR de CoDi del negocio" width="946" height="924" loading="lazy" />
+      </div>
+    </div>
+    <div>
+      <h2 class="h2" id="wait-t">La Din Box llega pronto.</h2>
+      <p class="lead">Una bocina para tu mostrador que dice en voz alta cada pago, con tu QR al frente. Apúntate y te avisamos primero por WhatsApp.</p>
+      <form class="wait-form" id="waitForm" novalidate>
+        <label for="wName">Tu nombre</label>
+        <input id="wName" name="name" autocomplete="name" maxlength="80" required />
+        <label for="wPhone">WhatsApp</label>
+        <input id="wPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="55 1234 5678" maxlength="20" required />
+        <label for="wType">¿A qué te dedicas?</label>
+        <select id="wType" name="businessType" required>
+          <option value="" selected disabled>Elige una opción</option>
+          <option value="tienda">Tienda o abarrotes</option>
+          <option value="comida">Comida, café o restaurante</option>
+          <option value="puesto">Puesto o mercado</option>
+          <option value="servicios">Servicios</option>
+          <option value="persona">Persona o freelancer</option>
+          <option value="otro">Otro</option>
+        </select>
+        <p class="form-err" id="waitErr" role="alert"></p>
+        <button class="btn btn-primary" id="waitBtn" type="submit">Apuntarme a la lista</button>
+        <p class="fine">Desde $49 al mes más $199 de activación (precio estimado). Solo usamos tus datos para avisarte de la Din Box y nunca los compartimos.</p>
+      </form>
+      <div class="wait-ok" id="waitOk" hidden tabindex="-1">
+        <span class="seal"><svg class="i"><use href="#i-check"/></svg></span>
+        <div><b id="waitOkT">¡Listo!</b><p>Te escribimos por WhatsApp en cuanto la Din Box esté lista. Mientras, crea tu cuenta gratis y empieza a cobrar.</p>
+        <a class="btn btn-primary btn-sm" href="/app?crear=1">Crear cuenta gratis</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Demo en vivo -->
 <section class="sec vision" id="vision" aria-labelledby="vision-t">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="vision-t">Empieza con una bocina. No termina ahí.</h2>
-      <p class="lead">Escuchar cada pago es la primera pieza. Lo que sigue es hacer que cobrar y pagar en México sea así de simple.</p>
+      <h2 class="h2" id="vision-t">Empieza con cobrar. No termina ahí.</h2>
+      <p class="lead">Saber al instante que te pagaron es la primera pieza. Lo que sigue es que cobrar, pagar y crecer en México sea así de simple.</p>
     </div>
     <ol class="road" id="road">
       <i class="draw" aria-hidden="true"></i>
       <li class="mile now">
         <div class="when">Hoy</div>
-        <h3>Din web y app del dueño</h3>
-        <p>En producción, con pagos reales de CoDi a través de pey.</p>
+        <h3>Din gratis, en producción</h3>
+        <p>App, QR para imprimir, corte del día y pagos reales de CoDi a través de pey.</p>
         <span class="tag"><i></i>En producción</span>
       </li>
       <li class="mile">
         <div class="when">Siguiente</div>
-        <h3>Din Box física y QR impreso</h3>
-        <p>Una bocina WiFi de bajo costo para el mostrador, lista para conectar.</p>
+        <h3>Din Box</h3>
+        <p>La bocina de mostrador que anuncia cada pago. <a href="#lista-de-espera">Apúntate a la lista de espera</a>.</p>
       </li>
       <li class="mile">
         <div class="when">Después</div>
-        <h3>Más herramientas para el negocio</h3>
-        <p>Corte del día, varias sucursales y reportes que se entienden.</p>
+        <h3>Más herramientas y aliados</h3>
+        <p>Varias sucursales, reportes que se entienden y aliados que lleven Din a más comercios.</p>
       </li>
       <li class="mile vision">
         <div class="when">Visión</div>
-        <h3>La forma más simple de cobrar y pagar en México</h3>
-        <p>Para negocios y, después, para personas.</p>
+        <h3>Crédito con base en tus ventas</h3>
+        <p>Que tus cobros en Din te ayuden a conseguir crédito para crecer. Para negocios y, después, para personas.</p>
       </li>
     </ol>
+  </div>
+</section>
+
+<!-- 9b. Preguntas frecuentes -->
+<section class="sec faq-sec" id="preguntas" aria-labelledby="faq-t">
+  <div class="wrap faq-grid">
+    <div>
+      <h2 class="h2" id="faq-t">Preguntas frecuentes.</h2>
+      <p class="lead">¿Algo más? Escríbenos en <a href="https://www.instagram.com/cobracondin/" target="_blank" rel="noopener">Instagram</a>.</p>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>¿Cuánto cuesta?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>Din es gratis: crear tu cuenta, tu QR, la app y el aviso de cada pago. No cobramos comisión por venta. La Din Box costará desde $49 al mes más $199 de activación (precio estimado).</p>
+      </details>
+      <details>
+        <summary>¿Necesito la Din Box?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>No. Con la app tu celular suena con cada pago y te muestra el comprobante. La Din Box es para quien quiere escucharlo en el mostrador sin ver el celular.</p>
+      </details>
+      <details>
+        <summary>¿Qué necesito para empezar?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>Tu celular, tu nombre y la CLABE de tu cuenta de banco. Creas tu cuenta en dos pantallas y registramos tu CLABE en CoDi con pey; Banxico tarda hasta 5 días hábiles en activarla. Luego descargas tu QR y lo imprimes.</p>
+      </details>
+      <details>
+        <summary>¿A qué cuenta llega el dinero?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>A la tuya. Cada pago llega directo a la CLABE que registraste, en segundos. Din nunca toca tu dinero.</p>
+      </details>
+      <details>
+        <summary>¿Y si me enseñan una captura falsa?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>Din solo marca un pago cuando pey lo confirma con un aviso firmado. Una captura de pantalla nunca hace sonar a Din, así que si no suena, no ha llegado.</p>
+      </details>
+      <details>
+        <summary>¿Cómo me paga mi cliente?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>Desde la app de su banco, en la sección CoDi: escanea tu QR o recibe el cobro en su celular, y paga. No tiene que instalar nada.</p>
+      </details>
+      <details>
+        <summary>¿Me avisa si tengo Din cerrado?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>Por ahora Din suena mientras está abierto en tu celular, y por eso mantiene la pantalla encendida. Los pagos igual quedan registrados y los ves al abrirlo.</p>
+      </details>
+      <details>
+        <summary>¿Sirve si no tengo negocio?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>Sí. Puedes cobrar con tu nombre: un trabajo, una cooperación o lo que vendes por redes.</p>
+      </details>
+      <details>
+        <summary>¿Qué son CoDi y pey?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <p>CoDi es la forma de cobrar de Banxico: transferencias de banco a banco al instante, sin tarjeta. pey es la plataforma que conecta a Din con CoDi y confirma cada pago.</p>
+      </details>
+    </div>
   </div>
 </section>
 
@@ -435,11 +662,11 @@
 <section class="band sec close" aria-labelledby="close-t">
   <div class="wrap">
     <svg class="wave" data-wave="56" viewBox="0 0 420 56" aria-hidden="true"></svg>
-    <h2 id="close-t">Que cada pago se escuche.</h2>
-    <p class="lead">Prueba Din con un pago real de $0.01, o crea la cuenta de tu negocio.</p>
+    <h2 id="close-t">Empieza a cobrar con Din.</h2>
+    <p class="lead">Es gratis. Crea tu cuenta, imprime tu QR y confirma cada pago al instante.</p>
     <div class="btn-row">
-      <a class="btn btn-white" href="/demo">Pruébalo en vivo</a>
-      <a class="btn btn-outline-white" href="/app">Crear mi cuenta</a>
+      <a class="btn btn-white" href="/app?crear=1">Crear cuenta gratis</a>
+      <a class="btn btn-outline-white" href="/demo">Pruébalo en vivo</a>
     </div>
   </div>
 </section>
@@ -450,15 +677,27 @@
 <footer class="foot">
   <div class="wrap">
     <div class="foot-grid">
-      <div>
+      <div class="foot-brand">
         <a class="logo" href="/" aria-label="Din, inicio"><img src="/static/logo-din.svg" alt="" width="24" height="24" />Din</a>
+        <p>Cobra con CoDi y confirma al instante que te pagaron.</p>
+        <a class="social" href="https://www.instagram.com/cobracondin/" target="_blank" rel="noopener"><svg class="i"><use href="#i-instagram"/></svg>@cobracondin</a>
       </div>
-      <nav aria-label="Enlaces">
+      <nav aria-label="Producto">
+        <h3>Producto</h3>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#precios">Precios</a>
+        <a href="#lista-de-espera">Din Box</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <nav aria-label="Empieza">
+        <h3>Empieza</h3>
+        <a href="/app?crear=1">Crear cuenta</a>
+        <a href="/app">Entrar</a>
         <a href="/demo">Demo en vivo</a>
-        <a href="/app">App del dueño</a>
+        <a href="/estado">Estado del servicio</a>
       </nav>
     </div>
-    <div class="bottom"><span class="powered">Powered by <img src="/static/pey-codi.svg" alt="pey y CoDi" width="68" height="22" /></span></div>
+    <div class="bottom"><span>© 2026 Din</span><span class="powered">Powered by <img src="/static/pey-codi.svg" alt="pey y CoDi" width="68" height="22" /></span></div>
   </div>
 </footer>
 

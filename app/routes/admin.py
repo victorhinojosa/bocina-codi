@@ -3,6 +3,7 @@
     GET  /api/admin/merchants        negocios registrados, su alta en CoDi y sus pagos
     POST /api/admin/merchants/link   crea una cuenta sobre una CLABE que ya registraste en pey
                                      (no la vuelve a registrar: lee su estado con GET /bank-account/{id})
+    GET  /api/admin/waitlist         lista de espera de la Din Box (la llena la landing)
     GET  /api/admin/backups          copias diarias de la base
     POST /api/admin/backups          hacer la copia de hoy ya (si no existe)
     GET  /api/admin/backups/latest   bajar la copia más reciente (para guardarla fuera de Railway)
@@ -20,6 +21,7 @@ from pydantic import BaseModel, Field
 
 from app import auth, backup, config, merchants, pey
 from app.db import connect
+from app.routes.waitlist import BUSINESS_TYPES
 
 log = logging.getLogger("bocina")
 router = APIRouter()
@@ -58,6 +60,16 @@ async def list_merchants() -> dict:
         "clabe4": (r["clabe"] or "")[-4:] or None, "bank": r["bank_name"], "peyBankAccountId": r["pey_bank_account_id"],
         "codiStatus": r["codi_status"], "codiError": r["codi_error"], "isDemo": bool(r["is_demo"]),
         "payments": r["payments"], "total": round(r["total"], 2), "speakers": r["speakers"], "createdAt": r["created_at"],
+    } for r in rows]}
+
+
+@router.get("/api/admin/waitlist", dependencies=[Depends(require_admin)])
+async def list_waitlist() -> dict:
+    with connect() as conn:
+        rows = conn.execute("SELECT * FROM waitlist ORDER BY created_at DESC").fetchall()
+    return {"count": len(rows), "waitlist": [{
+        "name": r["name"], "phone": r["phone"], "businessType": BUSINESS_TYPES.get(r["business_type"], r["business_type"]),
+        "createdAt": r["created_at"], "updatedAt": r["updated_at"],
     } for r in rows]}
 
 

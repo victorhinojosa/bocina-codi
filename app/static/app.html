@@ -1392,6 +1392,8 @@
   // Demo: la sesión del demo llega sola (cookie propia). Sin "Cerrar sesión": no hay nada de qué salir.
   if (Bocina.DEMO) { $("logoutBtn").hidden = true; $("actLogout").hidden = true; }
 
+  // /app?crear=1 (botón "Crear cuenta" de la landing) abre directo el alta; /app abre "Entra a Din"
+  const FIRST_VIEW = new URLSearchParams(location.search).has("crear") ? "signup" : "login";
   function showAuth(view = "login") {
     show("auth", true); show("activating", false);
     $("loginView").hidden = view !== "login"; $("signupView").hidden = view !== "signup";
@@ -1513,9 +1515,9 @@
 
   async function boot() {
     try { me = await api("/api/me", { quiet: true }); }
-    catch (e) { me = null; if (e.status === 401) showAuth("login"); else toast("Sin conexión con el servidor. Reintentando…"); return; }
+    catch (e) { me = null; if (e.status === 401) showAuth(FIRST_VIEW); else toast("Sin conexión con el servidor. Reintentando…"); return; }
     // Navegador con una bocina vinculada pero sin sesión de persona: se entra normal (la bocina sigue vinculada)
-    if (me.device) { me = null; return showAuth("login"); }
+    if (me.device) { me = null; return showAuth(FIRST_VIEW); }
     renderDemo();
     if (me.merchant.codiStatus !== "ACTIVE") return showActivating();
     clearInterval(actTimer); show("auth", false); show("activating", false);
